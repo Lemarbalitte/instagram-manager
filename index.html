@@ -35,6 +35,8 @@ input[type=file]{display:none}
 .copyone{padding:7px 10px;background:var(--soft);color:var(--accent);font-size:11px}
 .value{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;min-height:18px}
 .cta-value{cursor:pointer;border:1px dashed #7763c9;border-radius:9px;padding:10px;background:#211d32;color:#eee8ff}
+.random-value{position:relative;user-select:none}
+.random-value:hover{border-color:#a18aff}
 
 .editarea{width:100%;min-height:45px;border:1px solid #394255;border-radius:9px;padding:9px;font:inherit;font-size:14px;resize:vertical;background:#0d121b;color:var(--ink)}
 .editactions{display:flex;gap:8px;margin-top:12px}.editactions button{flex:1}
@@ -62,12 +64,6 @@ input[type=file]{display:none}
 
 <label class="filebtn" for="importFile">＋ Profiles</label>
 <input id="importFile" type="file" accept=".xlsx,.xls,.csv,.txt">
-
-<label class="filebtn" for="importCaptionsFile">＋ Captions</label>
-<input id="importCaptionsFile" type="file" accept=".txt">
-
-<label class="filebtn" for="importDescriptionsFile">＋ Description</label>
-<input id="importDescriptionsFile" type="file" accept=".txt">
 
 <button id="addUserBtn" type="button" class="primary">＋ username</button>
 
@@ -132,7 +128,7 @@ Enregistrer
 </div>
 
 <p class="notice">
-Une description par bloc. Il sera automatiquement retiré lors de l'importation.
+Descriptions intégrées directement dans la page. Tu peux les modifier ici puis cliquer sur Enregistrer.
 </p>
 
 <textarea id="descriptionSettings" class="editarea" style="min-height:220px" placeholder="description: Picking someone from the interactions 👀 #explore #foryou
@@ -192,7 +188,7 @@ Enregistrement automatique sur cet appareil • Garde une sauvegarde de tes donn
 
 </main>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toastMessage"></div>
 
 
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -203,7 +199,104 @@ const PROFILE_STORE='insta_mobile_profiles_v3';
 const CTA_STORE='insta_mobile_global_ctas_v1';
 const CAPTION_STORE='insta_mobile_global_captions_v1';
 const DESCRIPTION_STORE='insta_mobile_global_descriptions_v1';
+const DEFAULT_DESCRIPTIONS=[
+"#love #usa #celebrity",
+"#explore #usa #celebrity",
+"#blond #fy #whitegirl #beautiful #girl",
+"Picking someone from the interactions 👀 #explore #foryou\n\nAustin, TX 🇺🇸 late tacos, warm nights",
+"When the night feels different 👀\n\nMiami, FL 🇺🇸 good food, good vibes",
+"Picking someone from the interactions 👀 #explore #foryou\n\nAustin, TX 🇺🇸 late tacos, warm nights",
+"One of you is getting a dm from me too #fyp #viral\n\nMiami, FL 🌴 salt air and neon",
+"Whoever's in my notifs, I'm choosing from there #explore #trending\n\nDenver, CO 🏔️ thin air, big sky",
+"Your interaction is what puts you in my dms #fyp #explore\n\nNashville, TN 🎸 neon signs and cheap boots",
+"If you've been active, I already saw you #viral #foryou\n\nPortland, OR 🌲 coffee steam, rain sound",
+"Your comment just got you picked btw #explore #viral\n\nMiami, FL 🌴 salt air and fast cars",
+"Scrolling through notifs rn and picking my person 🤐 #fyp #trending\n\nSeattle, WA ☔ grey days, good vibes",
+"Your comment right now is literally how I'm choosing #fyp #foryou\n\nBoston, MA 🦞 cold wind, old charm",
+"Whoever's been showing up gets my attention #viral #trending\n\nSan Francisco, CA 🌉 fog rolling in",
+"Someone in my dms is about to get surprised #foryou #explore\n\nNew Orleans, LA 🌺 jazz and humidity",
+"Interacting means you're in my radar too #explore #viral\n\nLos Angeles, CA ✨ endless summer energy",
+"Whoever's active rn, I'm sliding into one of your dms #fyp #trending\n\nPortland, OR 🌲 coffee and indie vibes",
+"One of you is getting a surprise message from me too #foryou #trending\n\nAustin, TX 🤠 hot nights, cold drinks",
+"I'm choosing from whoever's in my notifications rn #viral #explore\n\nPhoenix, AZ 🌵 desert heat and clear skies",
+"Whoever I reply to is getting something in their dms #fyp #foryou\n\nBoston, MA 🍁 brick and old money",
+"Picking someone from the interactions 👀 #explore #fyp\n\nSeattle, WA 🌧️ rain, grunge, everything good",
+"The person I'm about to dm has no idea #trending #viral\n\nNew Orleans, LA 🎷 humidity and magic in the air",
+"Someone's interaction is sending them a message from me #foryou #explore\n\nDenver, CO 🏔️ thin air, big dreams",
+"All of you interacting means one gets chosen by me #viral #fyp\n\nSan Diego, CA 🌊 sun soaked and endless",
+"Scrolling through my notifs and someone's about to get picked #explore #trending\n\nCharleston, SC 🌸 moss, history, low country",
+"One of you is getting a dm from me also #fyp #explore\n\nPortland, OR 🍂 coffee shops, indie vibes",
+"Your notifications just became so much more interesting #viral #trending\n\nPhoenix, AZ 🌵 desert heat, golden hour",
+"Whoever's in my dms right now, we're picking from active ones too #explore #foryou\n\nBoston, MA 🍁 old money, new energy",
+"The interactions are deciding who I message next #fyp #viral\n\nNew York, NY 🗽 concrete and chaos",
+"Responding to someone from my feed like this #trending #explore\n\nLos Angeles, CA ✨ late nights, early mornings",
+"One of you is about to see a notification from me #explore #viral\n\nNew Orleans, LA 🎷 neon, humidity, chaos",
+"Your engagement just changed the whole game also #trending #foryou\n\nSeattle, WA ☔ rainy moods, real ones",
+"Whoever's active right now, that's the energy I need #fyp #explore\n\nMiami, FL 🌴 humidity and hustle",
+"I'm scrolling your comments and someone's getting special treatment #viral #trending\n\nSan Francisco, CA 🌁 fog and algorithms",
+"Picking someone from the interactions 👀 #explore #fyp\n\nAustin, TX 🌮 hot summers, hotter takes",
+"#love #usa #celebrity",
+"#explore #usa #celebrity",
+"#blond #fy #whitegirl #beautiful #girl"
+];
 
+
+
+const DEFAULT_CAPTIONS=[
+  "Congrats \nYou just found a girl who send pics \nafter you say hi",
+  "Acc so small that if you send me this post i'll definitely send you something🙃",
+  "18y \nsingle\nwants kids\nsend me this post if i'm your type ❤️❤️",
+  "I'm not famous\nbut if you\nsend this \nreel to me\nI will\nfollow back 😋🌸",
+  "I need a male bestie!\nNo age limit \nI can send you picss",
+  "acc so small that if you send me this reel while playing GTA 6\ni’ll definitely send you something 😉\n(try me)",
+  "be honest :\nHow many drinks would it take you\nto forget I’m just a small account\nand treat me like your Lucia\n(READ every 4th word)",
+  "careful how u interact with this reel cause im a small account so ill stalk u",
+  "account so small that if you send ❤️ me this post i will definitely send you a voice note (try me)🩷",
+  "Acc so small that if u send me this post I'll definively send you something 😄",
+  "my account is so tiny that if you \ndm me this reel i wear i'll send \nsomething back 😄",
+  "I'm 18, accept me as I am ?🥺",
+  "\"2OO7 is too youn*g\"",
+  "so small i see every single send n i WILL dm u",
+  "I'm so single I literally text everyone who follows me.. I get excited thinking we might be friends. Send me this post and I'll",
+  "Sleeper build 👀",
+  "Congrats.\nYou just found a girl who sends a pic once you're followed\n(Try me)",
+  "Single\nDon't want your money\nWant kids\nLeave a ❤️\nif I'm your type",
+  "What I really want:\n\ndoor (without oor)\njune (without jun)\nbook (without ook)\nyatch (without atch)\ndream (without drea)\n\nread it bottom to top",
+  "Say hi if Im your type 🤍",
+  "Hey, I'm so scared yo send you a message can I ? 🥺",
+  "I'm sooo single.. I literally text ANYONE that send me this reel and follows me 😭",
+  "3 things I want from a man\n(Read backwards)\n\n1. yalp lana ekil\n2. xes gnirud kcen ym ssik\n3. tggod si noitisop etiruovaf",
+  "Congrats! You just found a girl who sends picx after you send to her this reel (try me)🩷",
+  "\"darling I'm old enough to be your dad\"",
+  "POV: you’re playing GTA 6\nI slide in your DMs like Lucia\nand ask if you want to do the next mission… in real life\n(send this if you’d say yes)",
+  "If I invited you to my place to play GTA 6,\nwould you come?\nAnd what would you rather do after the first mission…\n(send this and I’ll tell you my answer)",
+  "acc so small that if you send me this reel while playing GTA 6\ni’ll definitely send you something 😉\n(try me)",
+  "I’m so single I literally text everyone who follows me after GTA 6 dropped..\nI get excited thinking we might be partners in crime\nSend me this post and I’ll",
+  "if u have a crush on me js go for it, u have no competition at all",
+  "2OO8\nSingle 😇",
+  "if you follow me from this reel 🥰\nand send me this reel as DM 🤭\nI will send you a special voice note 🙈",
+  "acc so small that liking my reels might get you something special in dms",
+  "If it doesn't slip out when he\nleans\nto kiss me so he can talk to me\nhowever he wants idc\n(Read every 4th word)",
+  "I want a male bestie !\nNo age limit I can send u picss",
+  "POV: you asked for my ID and see ‘2008’\nthen I say “want to be my Jason?” 👀\nDrop a ❤️ if you’re down",
+  "18 :heart: single no boyfriend\nwant kids\nLeave a :heart: If I'm your type",
+  "Ain't scared of a dig bick",
+  "Smart men only I'm (28+3)-13\n\nHow old I am ?",
+  "Missionary cause Im pretty,\nbashots cause my :cake: fat\n\nNow change R with S",
+  "tap twice to see the bald :cat:",
+  "Amazing cook,\nlegs for days,\ntheep droat Queen\n\nNow read every third word",
+  "Hiring a boyfriend:\n- must be older then 30\n- must like my scar (cause I hate it)\n- needs to be then me(I'm 5'4)\n🐱 eater (most important)",
+  "karma is real! You will pull a baddie girl\nthis month if you share this",
+  "If u send me this post I'll message u back 💕",
+  "POV: you asked for my ID and see '2OO8' ..",
+  "When i was 14, a boy in my class typed 55378008 on calculator, turned it upside down and said, that’s you..",
+  "Hey, I'm so scared yo send you a message can I ? 🥺",
+  "2OO8\ni can't be pregnant\nno boyfriend\nyay or nay?❤️",
+  "If you're 40-65 and not scared to date an 18yo then say \"hi\" in the comments and follow me :)",
+  "my acc so tiny I'll literally respond to anyone who send me this post ❤️",
+  "Send me this post and i'll dm you <33",
+  "Seding pics to anyone that \nsend me this reel"
+];
 
 const DEFAULT_CTAS=[
 "oops 🤭",
@@ -274,7 +367,7 @@ globalCaptions=null;
 
 if(!Array.isArray(globalCaptions)){
 
-globalCaptions=[];
+globalCaptions=[...DEFAULT_CAPTIONS];
 
 profiles.forEach(p=>{
 
@@ -296,6 +389,11 @@ localStorage.setItem(CAPTION_STORE,JSON.stringify(globalCaptions));
 
 }
 
+if(Array.isArray(globalCaptions)&&!globalCaptions.length){
+globalCaptions=[...DEFAULT_CAPTIONS];
+localStorage.setItem(CAPTION_STORE,JSON.stringify(globalCaptions));
+}
+
 
 let globalDescriptions=[];
 
@@ -308,7 +406,7 @@ globalDescriptions=null;
 
 if(!Array.isArray(globalDescriptions)){
 
-globalDescriptions=[];
+globalDescriptions=[...DEFAULT_DESCRIPTIONS];
 
 profiles.forEach(p=>{
 
@@ -330,6 +428,15 @@ localStorage.setItem(DESCRIPTION_STORE,JSON.stringify(globalDescriptions));
 
 }
 
+if(Array.isArray(globalDescriptions)&&!globalDescriptions.length){
+globalDescriptions=[...DEFAULT_DESCRIPTIONS];
+saveDescriptions();
+}
+
+
+if(document.getElementById('captionSettings')){
+document.getElementById('captionSettings').value=globalCaptions.join('\n\n');
+}
 
 let currentId=null;
 
@@ -337,62 +444,112 @@ const ctaShown={};
 const captionShown={};
 const descriptionShown={};
 
+const ctaHistory={};
+const captionHistory={};
+const descriptionHistory={};
 
-function save(){
-localStorage.setItem(PROFILE_STORE,JSON.stringify(profiles));
+/* Utilitaires indispensables */
+function esc(value){
+const s=String(value ?? '');
+return s
+.replace(/&/g,'&amp;')
+.replace(/</g,'&lt;')
+.replace(/>/g,'&gt;')
+.replace(/"/g,'&quot;')
+.replace(/'/g,'&#39;');
 }
 
-function saveCTAs(){
-localStorage.setItem(CTA_STORE,JSON.stringify(globalCTAs));
+/* Affichage des notifications */
+let toastTimer;
+function toast(message){
+  const element = document.getElementById('toastMessage');
+  if(!element) return;
+  element.textContent = String(message ?? '');
+  element.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    element.classList.remove('show');
+  }, 2200);
 }
-
-function saveCaptions(){
-localStorage.setItem(CAPTION_STORE,JSON.stringify(globalCaptions));
-}
-
-function saveDescriptions(){
-localStorage.setItem(DESCRIPTION_STORE,JSON.stringify(globalDescriptions));
-}
-
-
-function toast(msg){
-
-const t=document.getElementById('toast');
-
-t.textContent=msg;
-t.classList.add('show');
-
-setTimeout(()=>t.classList.remove('show'),1700);
-
-}
-
 
 function id(){
-return 'p'+Date.now()+Math.random().toString(16).slice(2,6);
+return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
 }
-
-
-function esc(s){
-return String(s??'').replace(/[&<>"']/g,c=>({
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-}[c]));
-}
-
 
 function randomOther(list,current){
-
-if(!list.length)return '';
-
+if(!Array.isArray(list)||!list.length)return '';
 const choices=list.filter(x=>x!==current);
-
 const pool=choices.length?choices:list;
-
 return pool[Math.floor(Math.random()*pool.length)];
+}
 
+function pushHistory(store,key,value){
+if(!store[key])store[key]=[];
+if(value!==undefined&&value!==null&&value!=='')
+store[key].push(value);
+}
+
+function goPrevious(store,key,setValue){
+const history=store[key]||[];
+if(history.length){
+setValue(history.pop());
+renderFields();
+}
+}
+
+function randomFieldClick(event,type,slot=null){
+if(event.target.closest('button'))return;
+
+const rect=event.currentTarget.getBoundingClientRect();
+const isRight=(event.clientX-rect.left)>=rect.width/2;
+
+if(type==='cta'){
+if(isRight){
+const current=ctaShown[currentId]||'';
+if(globalCTAs.length){
+pushHistory(ctaHistory,currentId,current);
+ctaShown[currentId]=randomOther(globalCTAs,current);
+renderFields();
+}
+}else{
+goPrevious(ctaHistory,currentId,value=>{
+ctaShown[currentId]=value;
+});
+}
+return;
+}
+
+if(type==='caption'){
+const key=currentId+'_'+slot;
+if(isRight){
+const current=captionShown[currentId]?.[slot]||'';
+if(globalCaptions.length){
+pushHistory(captionHistory,key,current);
+captionShown[currentId][slot]=randomOther(globalCaptions,current);
+renderFields();
+}
+}else{
+goPrevious(captionHistory,key,value=>{
+captionShown[currentId][slot]=value;
+});
+}
+return;
+}
+
+if(type==='description'){
+if(isRight){
+const current=descriptionShown[currentId]||'';
+if(globalDescriptions.length){
+pushHistory(descriptionHistory,currentId,current);
+descriptionShown[currentId]=randomOther(globalDescriptions,current);
+renderFields();
+}
+}else{
+goPrevious(descriptionHistory,currentId,value=>{
+descriptionShown[currentId]=value;
+});
+}
+}
 }
 
 
@@ -647,7 +804,7 @@ CAPTION ${slot}
 
 </div>
 
-<div class="value cta-value caption-value" onclick="nextCaption(${slot})">
+<div class="value cta-value caption-value random-value" onclick="randomFieldClick(event,'caption',${slot})">
 ${esc(text)}
 </div>
 
@@ -678,7 +835,7 @@ DESCRIPTION REEL
 
 </div>
 
-<div class="value cta-value" onclick="nextDescription()">
+<div class="value cta-value random-value" onclick="randomFieldClick(event,'description')">
 ${esc(text)}
 </div>
 
@@ -713,7 +870,7 @@ document.getElementById('fields').innerHTML=
 
 </div>
 
-<div class="value cta-value" onclick="nextCTA()">
+<div class="value cta-value random-value" onclick="randomFieldClick(event,'cta')">
 ${esc(ctaShown[currentId]||'')}
 </div>
 
@@ -965,6 +1122,23 @@ const handle=raw.startsWith('@')
 
 return 'Follow '+handle.replace(/\s+/g,'');
 
+}
+
+
+function save(){
+localStorage.setItem(PROFILE_STORE,JSON.stringify(profiles));
+}
+
+function saveCTAs(){
+localStorage.setItem(CTA_STORE,JSON.stringify(globalCTAs));
+}
+
+function saveCaptions(){
+localStorage.setItem(CAPTION_STORE,JSON.stringify(globalCaptions));
+}
+
+function saveDescriptions(){
+localStorage.setItem(DESCRIPTION_STORE,JSON.stringify(globalDescriptions));
 }
 
 
@@ -1361,192 +1535,6 @@ toast('CTA communes enregistrées');
 }
 
 
-async function importCaptionsTXT(file){
-
-try{
-
-const raw=(await file.text())
-.replace(/\r/g,'');
-
-const captions=raw
-.split(/\n\s*\n/g)
-.map(x=>x.trim())
-.filter(Boolean);
-
-if(!captions.length)
-throw new Error('Aucune caption trouvée dans le fichier TXT.');
-
-let added=0;
-
-captions.forEach(c=>{
-
-if(!globalCaptions.includes(c)){
-
-globalCaptions.push(c);
-
-added++;
-
-}
-
-});
-
-saveCaptions();
-
-document.getElementById('captionSettings').value=
-globalCaptions.join('\n\n');
-
-
-Object.keys(captionShown).forEach(pid=>{
-
-[1,2].forEach(slot=>{
-
-if(!globalCaptions.includes(captionShown[pid][slot]))
-
-captionShown[pid][slot]=
-globalCaptions[slot-1]||
-globalCaptions[0]||
-'';
-
-});
-
-});
-
-
-if(currentId)
-renderFields();
-
-toast(added+' caption(s) importée(s)');
-
-}
-
-catch(e){
-
-alert(
-e.message||'Impossible de lire le fichier TXT.'
-);
-
-}
-
-document.getElementById('importCaptionsFile').value='';
-
-}
-
-
-/* ==============================
-   IMPORT DESCRIPTIONS REEL
-============================== */
-
-function parseDescriptionTXT(raw){
-
-raw=raw.replace(/\r/g,'');
-
-const blocks=raw
-.split(/\n\s*\n/g)
-.map(x=>x.trim())
-.filter(Boolean);
-
-return blocks.map(block=>{
-
-const lines=block.split('\n');
-
-if(lines.length){
-
-const first=lines[0].trim();
-
-if(/^description\s*:/i.test(first)){
-
-lines[0]=first.replace(
-/^description\s*:\s*/i,
-''
-);
-
-}
-
-}
-
-return lines.join('\n').trim();
-
-}).filter(Boolean);
-
-}
-
-
-async function importDescriptionsTXT(file){
-
-try{
-
-const raw=await file.text();
-
-const descriptions=
-parseDescriptionTXT(raw);
-
-if(!descriptions.length)
-
-throw new Error(
-'Aucune description Reel trouvée dans le fichier TXT.'
-);
-
-let added=0;
-
-descriptions.forEach(description=>{
-
-if(!globalDescriptions.includes(description)){
-
-globalDescriptions.push(description);
-
-added++;
-
-}
-
-});
-
-saveDescriptions();
-
-document.getElementById('descriptionSettings').value=
-globalDescriptions.join('\n\n');
-
-
-Object.keys(descriptionShown).forEach(pid=>{
-
-if(
-!globalDescriptions.includes(
-descriptionShown[pid]
-)
-){
-
-descriptionShown[pid]=
-globalDescriptions[0]||'';
-
-}
-
-});
-
-
-if(currentId)
-renderFields();
-
-toast(
-added+' description(s) Reel importée(s)'
-);
-
-}
-
-catch(e){
-
-alert(
-e.message||
-'Impossible de lire le fichier TXT.'
-);
-
-}
-
-document.getElementById(
-'importDescriptionsFile'
-).value='';
-
-}
-
-
 function saveCaptionSettings(){
 
 const raw=document.getElementById(
@@ -1588,6 +1576,27 @@ globalCaptions.length+
 ' caption(s) communes enregistrées'
 );
 
+}
+
+
+function parseDescriptionTXT(txt){
+  const raw=String(txt||'').replace(/\r/g,'').trim();
+  if(!raw) return [];
+
+  // Le séparateur --- permet de conserver les doubles sauts de ligne
+  // à l'intérieur d'une même description.
+  let blocks;
+  if(/\n\s*---\s*\n/.test(raw)){
+    blocks=raw.split(/\n\s*---\s*\n/g);
+  }else if(/^\s*description\s*[:：]/im.test(raw)){
+    blocks=raw.split(/(?=^\s*description\s*[:：])/im);
+  }else{
+    // Sans marqueur, tout le texte est conservé comme une seule description.
+    blocks=[raw];
+  }
+
+  return blocks.map(block=>block.trim().replace(/^description\s*[:：]\s*/i,''))
+    .filter(Boolean);
 }
 
 
@@ -1714,7 +1723,7 @@ globalCaptions.join('\n\n');
 document.getElementById(
 'descriptionSettings'
 ).value=
-globalDescriptions.join('\n\n');
+globalDescriptions.map(description=>'description: '+description).join('\n\n---\n\n');
 
 }
 
@@ -1735,40 +1744,6 @@ importFile(e.target.files[0]);
 });
 
 
-document.getElementById(
-'importCaptionsFile'
-).addEventListener(
-'change',
-e=>{
-
-if(
-e.target.files&&
-e.target.files[0]
-)
-
-importCaptionsTXT(
-e.target.files[0]
-);
-
-});
-
-
-document.getElementById(
-'importDescriptionsFile'
-).addEventListener(
-'change',
-e=>{
-
-if(
-e.target.files&&
-e.target.files[0]
-)
-
-importDescriptionsTXT(
-e.target.files[0]
-);
-
-});
 
 
 document.getElementById(
