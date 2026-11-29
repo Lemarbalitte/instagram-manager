@@ -33,6 +33,8 @@ input[type=file]{display:none}
 .fieldtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
 .label{font-size:11px;font-weight:850;color:var(--muted);letter-spacing:.7px;text-transform:uppercase}
 .copyone{padding:7px 10px;background:var(--soft);color:var(--accent);font-size:11px}
+.copyone.copied,.copyall.copied{background:#16794b!important;color:#fff!important;border-color:#16794b!important;transform:scale(.97);}
+.copyone,.copyall{transition:background .18s ease,color .18s ease,transform .18s ease;}
 .value{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;min-height:18px}
 .cta-value{cursor:pointer;border:1px dashed #7763c9;border-radius:9px;padding:10px;background:#211d32;color:#eee8ff}
 .random-value{position:relative;user-select:none}
@@ -165,7 +167,7 @@ Prépare tes contenus le matin.
 
 </div>
 
-<button class="copyall" onclick="copyAll()">📋 Copier le contenu affiché</button>
+<button class="copyall" onclick="copyAll(this)">📋 Copier le contenu affiché</button>
 
 <input id="captionSearch" class="search" style="margin:0 0 12px" placeholder="Recherche" oninput="searchCaptions()">
 
@@ -261,7 +263,7 @@ const DEFAULT_CAPTIONS=[
   "Sleeper build 👀",
   "Congrats.\nYou just found a girl who sends a pic once you're followed\n(Try me)",
   "Single\nDon't want your money\nWant kids\nLeave a ❤️\nif I'm your type",
-  "What I really want:\n\ndoor (without oor)\njune (without jun)\nbook (without ook)\nyatch (without atch)\ndream (without drea)\n\nread it bottom to top",
+  "What I really want:\n.\ndoor (without oor)\njune (without jun)\nbook (without ook)\nyatch (without atch)\ndream (without drea)\n.\nread it bottom to top",
   "Say hi if Im your type 🤍",
   "Hey, I'm so scared yo send you a message can I ? 🥺",
   "I'm sooo single.. I literally text ANYONE that send me this reel and follows me 😭",
@@ -281,10 +283,10 @@ const DEFAULT_CAPTIONS=[
   "POV: you asked for my ID and see ‘2008’\nthen I say “want to be my Jason?” 👀\nDrop a ❤️ if you’re down",
   "18 :heart: single no boyfriend\nwant kids\nLeave a :heart: If I'm your type",
   "Ain't scared of a dig bick",
-  "Smart men only I'm (28+3)-13\n\nHow old I am ?",
-  "Missionary cause Im pretty,\nbashots cause my :cake: fat\n\nNow change R with S",
+  "Smart men only I'm (28+3)-13\n.\nHow old I am ?",
+  "Missionary cause Im pretty,\nbashots cause my :cake: fat\n.\nNow change R with S",
   "tap twice to see the bald :cat:",
-  "Amazing cook,\nlegs for days,\ntheep droat Queen\n\nNow read every third word",
+  "Amazing cook,\nlegs for days,\ntheep droat Queen\n.\nNow read every third word",
   "Hiring a boyfriend:\n- must be older then 30\n- must like my scar (cause I hate it)\n- needs to be then me(I'm 5'4)\n🐱 eater (most important)",
   "karma is real! You will pull a baddie girl\nthis month if you share this",
   "If u send me this post I'll message u back 💕",
@@ -767,7 +769,7 @@ return `
 
 <span class="label">${label}</span>
 
-<button class="copyone" onclick="copyField('${k}')">
+<button class="copyone" onclick="copyField('${k}', this)">
 📋 Copier
 </button>
 
@@ -798,7 +800,7 @@ return `
 CAPTION ${slot}
 </span>
 
-<button class="copyone" onclick="copySlot(${slot})">
+<button class="copyone" onclick="copySlot(${slot}, this)">
 📋 Copier
 </button>
 
@@ -829,7 +831,7 @@ return `
 DESCRIPTION REEL
 </span>
 
-<button class="copyone" onclick="copyDescription()">
+<button class="copyone" onclick="copyDescription(this)">
 📋 Copier
 </button>
 
@@ -864,7 +866,7 @@ document.getElementById('fields').innerHTML=
 
 <span class="label">CTA</span>
 
-<button class="copyone" onclick="copyCTA()">
+<button class="copyone" onclick="copyCTA(this)">
 📋 Copier
 </button>
 
@@ -921,71 +923,98 @@ fieldHTML('fullname','FULL NAME');
 }
 
 
-async function copyText(s){
+async function copyText(s, button){
+
+const textToCopy = String(s || '');
+let copied = false;
 
 try{
-
-await navigator.clipboard.writeText(s||'');
-
-toast('Copié !');
-
+  if(navigator.clipboard && window.isSecureContext){
+    await navigator.clipboard.writeText(textToCopy);
+    copied = true;
+  }else{
+    const ta=document.createElement('textarea');
+    ta.value=textToCopy;
+    ta.style.position='fixed';
+    ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    copied = document.execCommand('copy');
+    ta.remove();
+  }
+}catch(e){
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=textToCopy;
+    ta.style.position='fixed';
+    ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    copied = document.execCommand('copy');
+    ta.remove();
+  }catch(f){
+    copied = false;
+  }
 }
 
-catch(e){
-
-const ta=document.createElement('textarea');
-
-ta.value=s||'';
-
-document.body.appendChild(ta);
-
-ta.select();
-
-document.execCommand('copy');
-
-ta.remove();
-
-toast('Copié !');
-
+if(copied){
+  if(button){
+    const original = button.dataset.originalContent || button.innerHTML;
+    button.dataset.originalContent = original;
+    if(button._copyFeedbackTimer) clearTimeout(button._copyFeedbackTimer);
+    button.innerHTML = '✓ Copié';
+    button.classList.add('copied');
+    button.disabled = true;
+    button._copyFeedbackTimer = setTimeout(()=>{
+      button.innerHTML = original;
+      button.classList.remove('copied');
+      button.disabled = false;
+      button._copyFeedbackTimer = null;
+    }, 1200);
+  }
+  toast('Copié dans le presse-papiers !');
+}else{
+  toast('Impossible de copier. Réessaie.');
 }
-
-}
-
-
-function copyCTA(){
-copyText(ctaShown[currentId]||'');
 }
 
 
-function copyField(k){
+function copyCTA(button){
+copyText(ctaShown[currentId]||'', button);
+}
+
+
+function copyField(k, button){
 
 const p=profiles.find(x=>x.id===currentId);
 
 if(p)
-copyText(p[k]||'');
+copyText(p[k]||'', button);
 
 }
 
 
-function copySlot(slot){
+function copySlot(slot, button){
 
 copyText(
-captionShown[currentId]?.[slot]||''
+captionShown[currentId]?.[slot]||'', button
 );
 
 }
 
 
-function copyDescription(){
+function copyDescription(button){
 
 copyText(
-descriptionShown[currentId]||''
+descriptionShown[currentId]||'', button
 );
 
 }
 
 
-function copyAll(){
+function copyAll(button){
 
 const p=profiles.find(x=>x.id===currentId);
 
@@ -1013,7 +1042,7 @@ copyText([
 
 'BIO: '+(p.bio||'')
 
-].join('\n\n'));
+].join('\n\n'), button);
 
 }
 
@@ -1059,7 +1088,7 @@ CAPTION ${x.index+1}
 
 <div style="display:flex;gap:5px;flex-wrap:wrap">
 
-<button class="copyone" onclick="copyGlobalCaption(${x.index})">
+<button class="copyone" onclick="copyGlobalCaption(${x.index}, this)">
 Copier
 </button>
 
@@ -1086,10 +1115,10 @@ ${esc(x.text)}
 }
 
 
-function copyGlobalCaption(i){
+function copyGlobalCaption(i, button){
 
 copyText(
-globalCaptions[i]||''
+globalCaptions[i]||'', button
 );
 
 }
