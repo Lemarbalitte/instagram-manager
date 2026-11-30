@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#111827">
 <title>Mes contenus Instagram</title>
 <style>
@@ -22,8 +22,8 @@ input[type=file]{display:none}
 .list{display:grid;gap:10px}
 .usercard{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px #1b25400a}
 .avatar{width:43px;height:43px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0}
-.userinfo{min-width:0;flex:1}.username{font-size:15px;font-weight:850;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);margin-top:4px}.instance-display{font-size:13px;font-weight:400;color:#fff;margin-top:4px;letter-spacing:.2px}
-.detail-instance{font-size:13px;font-weight:400;color:#fff;white-space:nowrap;margin-left:8px;letter-spacing:.2px}
+.userinfo{min-width:0;flex:1}.username{font-size:15px;font-weight:850;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);margin-top:4px}.instance-display{font-size:13px;font-weight:400;color:#fff;margin:0 0 3px;letter-spacing:.2px}
+.detail-instance{display:block;font-size:14px;font-weight:400;color:#fff;white-space:nowrap;letter-spacing:.2px;margin:2px 0 0}.detail-profile-name{display:block}.instance-bottom{font-size:14px;margin:14px 2px 0;text-align:right}.profile-more{margin:10px 0 0}.profile-more-content{margin-top:12px}.library-toggle{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px;color:var(--ink)}.library-toggle summary{cursor:pointer;font-size:14px;font-weight:750;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.library-toggle summary::-webkit-details-marker{display:none}.library-toggle summary::after{content:"＋";font-size:18px;color:var(--accent)}.library-toggle[open] summary::after{content:"−"}
 .openbtn{background:var(--soft);color:var(--accent);padding:10px 13px;white-space:nowrap}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:17px;font-size:13px}
 .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
@@ -87,6 +87,9 @@ input[type=file]{display:none}
 </section>
 
 
+<details class="library-toggle">
+<summary>Afficher CTA, Caption et description</summary>
+
 <section class="panel show" id="ctaLibrary" style="margin-top:18px">
 
 <div class="panelhead">
@@ -147,6 +150,8 @@ Enregistrer
 </section>
 
 
+</details>
+
 <p class="notice">
 
 Prépare tes contenus le matin.
@@ -167,8 +172,6 @@ Prépare tes contenus le matin.
 <div class="paneltitle" id="detailTitle"></div>
 
 </div>
-
-<button class="copyall" onclick="copyAll(this)">📋 Copier le contenu affiché</button>
 
 <input id="captionSearch" class="search" style="margin:0 0 12px" placeholder="Recherche" oninput="searchCaptions()">
 
@@ -593,7 +596,6 @@ ${esc((p.user||'?').replace('@','').charAt(0).toUpperCase())}
 <div class="username">
 ${esc(p.user||'User sans nom')}
 </div>
-
 ${p.instanceNumber ? `<div class="instance-display">${esc(p.instanceNumber)}</div>` : ''}
 
 </div>
@@ -679,8 +681,9 @@ globalDescriptions[0]||'';
 
 function updateDetailTitle(p){
 const name=esc(p.user||'User sans nom');
-const instance=p.instanceNumber ? `<span class="detail-instance">${esc(p.instanceNumber)}</span>` : '';
-document.getElementById('detailTitle').innerHTML=`<span>${name}</span>${instance}`;
+const instance=String(p.instanceNumber??'').trim();
+document.getElementById('detailTitle').innerHTML=
+`<span class="detail-profile-name">${name}</span>${instance ? `<span class="detail-instance">${esc(instance)}</span>` : ''}`;
 }
 
 
@@ -870,67 +873,29 @@ initSelections();
 
 document.getElementById('fields').innerHTML=
 
-`
-
-<div class="field">
-
-<div class="fieldtop">
-
-<span class="label">CTA</span>
-
-<button class="copyone" onclick="copyCTA(this)">
-📋 Copier
-</button>
-
-</div>
-
-<div class="value cta-value random-value" onclick="randomFieldClick(event,'cta')">
-${esc(ctaShown[currentId]||'')}
-</div>
-
-</div>
-
-`
-
+`<div class="field">
+<div class="fieldtop"><span class="label">CTA</span><button class="copyone" onclick="copyCTA(this)">📋 Copier</button></div>
+<div class="value cta-value random-value" onclick="randomFieldClick(event,'cta')">${esc(ctaShown[currentId]||'')}</div>
+</div>`
 +
-
-(p.link?
-fieldHTML('link','LINK'):
-'')
-
+(p.link ? fieldHTML('link','LINK') : '')
 +
-
-(p.follow?
-fieldHTML('follow','@FOLLOW'):
-'<div class="field"><div class="label">@FOLLOW</div><div class="value"></div></div>')
-
-+
-
 captionSlotHTML(1)
-
 +
-
 captionSlotHTML(2)
-
 +
-
-descriptionHTML()
-
+ descriptionHTML()
 +
-
-fieldHTML('password','PASSWORD')
-
-+
-
-fieldHTML('bio','BIO')
-
-+
-
-fieldHTML('user','USERNAME')
-
-+
-
-fieldHTML('fullname','FULL NAME');
+`<details class="library-toggle profile-more">
+<summary>Afficher plus</summary>
+<div class="profile-more-content">
+${fieldHTML('password','PASSWORD')}
+${fieldHTML('bio','BIO')}
+${fieldHTML('user','USERNAME')}
+${fieldHTML('fullname','FULL NAME')}
+${p.follow ? fieldHTML('follow','@FOLLOW') : '<div class="field"><div class="label">@FOLLOW</div><div class="value"></div></div>'}
+</div>
+</details>`;
 
 }
 
@@ -1843,6 +1808,13 @@ function navigateBack(){
     window.scrollTo({top:0,behavior:'smooth'});
   }
 }
+
+// Désactive le zoom de la page sur les différentes pages de l'outil.
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey) && ['+','=','-','0'].includes(e.key)) e.preventDefault();
+});
 </script>
 
 </body>
