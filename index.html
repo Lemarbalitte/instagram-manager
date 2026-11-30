@@ -22,7 +22,8 @@ input[type=file]{display:none}
 .list{display:grid;gap:10px}
 .usercard{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px #1b25400a}
 .avatar{width:43px;height:43px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0}
-.userinfo{min-width:0;flex:1}.username{font-size:15px;font-weight:850;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);margin-top:4px}
+.userinfo{min-width:0;flex:1}.username{font-size:15px;font-weight:850;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);margin-top:4px}.instance-display{font-size:13px;font-weight:400;color:#fff;margin-top:4px;letter-spacing:.2px}
+.detail-instance{font-size:13px;font-weight:400;color:#fff;white-space:nowrap;margin-left:8px;letter-spacing:.2px}
 .openbtn{background:var(--soft);color:var(--accent);padding:10px 13px;white-space:nowrap}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:17px;font-size:13px}
 .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
@@ -341,6 +342,11 @@ let profiles=[];
 try{
 profiles=JSON.parse(localStorage.getItem(PROFILE_STORE)||'[]');
 if(!Array.isArray(profiles))profiles=[];
+if(localStorage.getItem('PROFILE_CREATION_ORDER_V1')!=='1'){
+  profiles.reverse();
+  localStorage.setItem(PROFILE_STORE,JSON.stringify(profiles));
+  localStorage.setItem('PROFILE_CREATION_ORDER_V1','1');
+}
 }catch(e){
 profiles=[];
 }
@@ -588,9 +594,7 @@ ${esc((p.user||'?').replace('@','').charAt(0).toUpperCase())}
 ${esc(p.user||'User sans nom')}
 </div>
 
-<div class="meta">
-LINK et @FOLLOW propres à ce profil
-</div>
+${p.instanceNumber ? `<div class="instance-display">${esc(p.instanceNumber)}</div>` : ''}
 
 </div>
 
@@ -623,11 +627,12 @@ const cleanUsername = username.replace(/[._]/g, '');
 const p={
 id:id(),
 user:username,
+instanceNumber:'',
 link:'https://fanslinky.com/'+cleanUsername,
 follow:'Follow @'+username
 };
 
-profiles.unshift(p);
+profiles.push(p);
 
 save();
 
@@ -672,6 +677,13 @@ globalDescriptions[0]||'';
 }
 
 
+function updateDetailTitle(p){
+const name=esc(p.user||'User sans nom');
+const instance=p.instanceNumber ? `<span class="detail-instance">${esc(p.instanceNumber)}</span>` : '';
+document.getElementById('detailTitle').innerHTML=`<span>${name}</span>${instance}`;
+}
+
+
 function openProfile(pid){
 
 currentId=pid;
@@ -686,7 +698,7 @@ document.getElementById('home').style.display='none';
 
 document.getElementById('detail').classList.add('show');
 
-document.getElementById('detailTitle').textContent=p.user||'User sans nom';
+updateDetailTitle(p);
 
 document.getElementById('captionSearch').value='';
 
@@ -1022,6 +1034,8 @@ if(!p)return;
 
 copyText([
 
+'N° D’INSTANCE: '+(p.instanceNumber||''),
+
 ...(p.link?['LINK: '+p.link]:[]),
 
 'CTA: '+(ctaShown[currentId]||''),
@@ -1178,6 +1192,7 @@ const p=profiles.find(x=>x.id===currentId);
 if(!p)return;
 
 p.user=document.getElementById('edit_user').value.trim();
+p.instanceNumber=document.getElementById('edit_instance').value.trim();
 
 p.link=document.getElementById('edit_link').value;
 
@@ -1193,8 +1208,7 @@ p.bio=document.getElementById('edit_bio').value;
 
 save();
 
-document.getElementById('detailTitle').textContent=
-p.user||'User sans nom';
+updateDetailTitle(p);
 
 renderFields();
 
@@ -1225,6 +1239,11 @@ box.innerHTML=
 <div class="field">
 <div class="label">USERNAME</div>
 <textarea class="editarea" id="edit_user">${esc(p.user||'')}</textarea>
+</div>
+
+<div class="field">
+<div class="label">NUMÉRO D’INSTANCE</div>
+<input class="editarea" id="edit_instance" type="text" inputmode="numeric" value="${esc(p.instanceNumber||'')}" style="min-height:42px">
 </div>
 
 <div class="field">
@@ -1304,6 +1323,7 @@ function mapRow(row){
 const p={
 id:id(),
 user:'',
+instanceNumber:'',
 link:'',
 follow:'',
 password:'',
@@ -1328,6 +1348,9 @@ p.password=value;
 
 else if(n==='bio')
 p.bio=value;
+
+else if(['instance','instancenumber','numeroinstance','numero'].includes(n))
+p.instanceNumber=value.trim();
 
 else if(n==='link')
 p.link=value;
@@ -1419,7 +1442,7 @@ incoming=parseText(await file.text());
 if(!incoming.length)
 throw new Error("Aucun compte trouvé.");
 
-profiles=[...incoming,...profiles];
+profiles=[...profiles,...incoming];
 
 save();
 
@@ -1790,194 +1813,36 @@ renderList();
 </script>
 
 
-<!-- BOUTONS DE ROTATION -->
-
+<!-- BOUTON RETOUR FLOTTANT -->
 <style>
-
-#rotationButtons{
-position:fixed;
-right:12px;
-bottom:12px;
-display:flex;
-gap:7px;
-z-index:9999;
+#floatingBackButton{
+  position:fixed;
+  right:12px;
+  bottom:12px;
+  z-index:9999;
+  border:1px solid #514477;
+  border-radius:12px;
+  padding:11px 15px;
+  background:#211b35;
+  color:#eee8ff;
+  box-shadow:0 2px 8px #0004;
+  font:700 13px system-ui,sans-serif;
+  cursor:pointer;
 }
-
-.rotation-ip-btn{
-min-width:42px;
-height:34px;
-padding:0 10px;
-border:1px solid #514477;
-border-radius:10px;
-background:#211b35;
-color:#eee8ff;
-box-shadow:0 2px 8px #0004;
-font:700 12px system-ui,sans-serif;
-cursor:pointer;
-}
-
-.rotation-ip-btn:disabled{
-opacity:.35;
-cursor:not-allowed;
-}
-
-.rotation-ip-btn.busy{
-opacity:.55;
-pointer-events:none;
-}
-
-.rotation-ip-btn.sent{
-border-color:#16865b;
-color:#7ce0b4;
-}
-
+#floatingBackButton:active{transform:scale(.97)}
 </style>
 
-
-<div id="rotationButtons" aria-label="Boutons de rotation IP"></div>
-
+<button id="floatingBackButton" type="button" onclick="navigateBack()">← Retour</button>
 
 <script>
-
-(function(){
-
-const ROTATION_BUTTONS=[
-
-{
-label:'ROT M1',
-url:'https://i.fxdx.in/actionlinks/do/changeip/0ambrTi0S9apSZet4X8g-Q'
-},
-
-{
-label:'ROT M2',
-url:'https://i.fxdx.in/actionlinks/do/changeip/_C-QdKR_QxKcOGM0tcNRTg'
-},
-
-{
-label:'ROT D',
-url:'https://i.fxdx.in/actionlinks/do/changeip/vFMwQUjERKCSW2whEIMdTw'
+function navigateBack(){
+  const detail=document.getElementById('detail');
+  if(detail && detail.classList.contains('show')){
+    goHome();
+  }else{
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
 }
-
-];
-
-
-const container=
-document.getElementById(
-'rotationButtons'
-);
-
-
-ROTATION_BUTTONS.forEach(
-(rotation,index)=>{
-
-const button=
-document.createElement('button');
-
-button.type='button';
-
-button.className=
-'rotation-ip-btn';
-
-button.textContent=
-rotation.label||
-`ROT ${index+1}`;
-
-button.title=
-rotation.url
-?`Déclencher ${button.textContent}`
-:'Ajoute une URL dans ROTATION_BUTTONS pour activer ce bouton';
-
-button.disabled=!rotation.url;
-
-container.appendChild(button);
-
-
-button.addEventListener(
-'click',
-async()=>{
-
-if(
-!rotation.url||
-button.classList.contains('busy')
-)
-
-return;
-
-
-const COOLDOWN=20;
-
-button.classList.add('busy');
-
-button.disabled=true;
-
-let remaining=COOLDOWN;
-
-button.textContent=
-`${remaining}s`;
-
-
-const timer=setInterval(()=>{
-
-remaining--;
-
-if(remaining>0){
-
-button.textContent=
-`${remaining}s`;
-
-}
-
-else{
-
-clearInterval(timer);
-
-button.textContent=
-rotation.label||
-`ROT ${index+1}`;
-
-button.classList.remove(
-'busy',
-'sent'
-);
-
-button.disabled=
-!rotation.url;
-
-}
-
-},1000);
-
-
-try{
-
-await fetch(
-rotation.url,
-{
-method:'GET',
-mode:'no-cors',
-cache:'no-store'
-}
-);
-
-button.classList.add('sent');
-
-}
-
-catch(error){
-
-console.error(
-'Erreur lors du déclenchement de la rotation :',
-error
-);
-
-}
-
-});
-
-});
-
-})();
-
 </script>
 
 </body>
