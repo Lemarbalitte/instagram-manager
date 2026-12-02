@@ -2537,7 +2537,7 @@ async function rotateOneProxy(index){
 
   // Adresse fixe du PC qui héberge le relais Python.
   // PC, LDPlayer et iPhone utilisent la même adresse sur le réseau local.
-  const RELAY_BASE = 'http://192.168.1.199:8765';
+  const RELAY_BASE = 'https://192.168.1.199:8765';
   let fetchError = null;
   let relaySucceeded = false;
   try{
@@ -2576,7 +2576,7 @@ async function rotateOneProxy(index){
 
 <script>
 // Nettoyage local : le script Python ne peut agir que sur le dossier fixe Pictures.
-let MEDIA_CLEANUP_API='http://192.168.1.199:8765';
+let MEDIA_CLEANUP_API='https://192.168.1.199:8765';
 let mediaCleanupPreviewCount=0;
 function openMediaCleanup(){
   document.getElementById('home').style.display='none';
