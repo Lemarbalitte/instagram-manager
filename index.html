@@ -646,7 +646,7 @@ Prépare tes contenus le matin.
     <div class="paneltitle">🔄 Rotation IP</div>
   </div>
   <div class="rotation-toolbar">
-    <div class="rotation-toolbar-text">Dashboard GitHub Pages : le relais Python doit tourner sur le PC. Dans LDPlayer, indique l’adresse IPv4 du PC si elle est demandée. Le vrai statut HTTP et le message retourné (ex. Rotation successful / Too many requests) seront affichés.</div>
+    <div class="rotation-toolbar-text">Dashboard GitHub Pages : le relais Python doit tourner sur le PC. Dans LDPlayer, indique l’adresse IPv4 du PC si elle est demandée. Connexion au relais avec un PIN à 4 chiffres (à saisir une seule fois par appareil). Le vrai statut HTTP et le message retourné seront affichés.</div>
     <button type="button" class="secondary small-btn" onclick="addRotationProxy()">＋ Ajouter un lien</button>
   </div>
   <div id="rotationList" class="rotation-list"></div>
@@ -2549,23 +2549,23 @@ async function rotateOneProxy(index){
     if(!cleanBase || tried.has(cleanBase)) return false;
     tried.add(cleanBase);
     const relayUrl = cleanBase + '/proxy?url=' + encodeURIComponent(proxy.url);
-    let token = localStorage.getItem('ROTATION_RELAY_TOKEN_V1') || '';
+    let token = localStorage.getItem('ROTATION_RELAY_PIN_V1') || '';
     if(!token){
-      token = prompt('Copie le code RELAY affiché dans la fenêtre CMD de rotation_relay.py :') || '';
-      if(!token.trim()) throw new Error('Code de sécurité Python manquant.');
+      token = prompt('Entre le PIN à 4 chiffres affiché dans la fenêtre CMD de rotation_relay.py :') || '';
+      if(!token.trim()) throw new Error('PIN Python manquant.');
       token = token.trim();
-      localStorage.setItem('ROTATION_RELAY_TOKEN_V1', token);
+      localStorage.setItem('ROTATION_RELAY_PIN_V1', token);
     }
     let response = await fetch(relayUrl, {
       method:'GET', mode:'cors', cache:'no-store', credentials:'omit', redirect:'follow',
-      headers:{'X-Relay-Token':token}
+      headers:{'X-Relay-Pin':token}
     });
     if(response.status===403){
-      localStorage.removeItem('ROTATION_RELAY_TOKEN_V1');
-      token = (prompt('Code Python invalide ou renouvelé. Entre le nouveau code RELAY affiché dans CMD :') || '').trim();
-      if(!token) throw new Error('Code de sécurité Python manquant ou incorrect.');
-      localStorage.setItem('ROTATION_RELAY_TOKEN_V1',token);
-      response = await fetch(relayUrl,{method:'GET',mode:'cors',cache:'no-store',credentials:'omit',headers:{'X-Relay-Token':token}});
+      localStorage.removeItem('ROTATION_RELAY_PIN_V1');
+      token = (prompt('PIN incorrect ou renouvelé. Entre le nouveau PIN à 4 chiffres affiché dans CMD :') || '').trim();
+      if(!token) throw new Error('PIN Python manquant ou incorrect.');
+      localStorage.setItem('ROTATION_RELAY_PIN_V1',token);
+      response = await fetch(relayUrl,{method:'GET',mode:'cors',cache:'no-store',credentials:'omit',headers:{'X-Relay-Pin':token}});
     }
     const body = await response.text();
     const statusText = 'HTTP ' + response.status + (response.statusText ? ' — ' + response.statusText : '');
@@ -2645,10 +2645,10 @@ function closeMediaCleanup(){
 }
 async function mediaCleanupRequest(action){
   async function send(base){
-    let token=localStorage.getItem('ROTATION_RELAY_TOKEN_V1')||'';
-    if(!token){token=(prompt('Copie le code RELAY affiché dans la fenêtre CMD de rotation_relay.py :')||'').trim();if(!token)throw new Error('Code de sécurité Python manquant.');localStorage.setItem('ROTATION_RELAY_TOKEN_V1',token);}
-    let response=await fetch(base.replace(/\/$/,'')+'/media-cleanup/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Relay-Token':token},body:'{}'});
-    if(response.status===403){localStorage.removeItem('ROTATION_RELAY_TOKEN_V1');token=(prompt('Code Python invalide ou renouvelé. Entre le nouveau code RELAY affiché dans CMD :')||'').trim();if(!token)throw new Error('Code de sécurité Python manquant.');localStorage.setItem('ROTATION_RELAY_TOKEN_V1',token);response=await fetch(base.replace(/\/$/,'')+'/media-cleanup/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Relay-Token':token},body:'{}'});}
+    let token=localStorage.getItem('ROTATION_RELAY_PIN_V1')||'';
+    if(!token){token=(prompt('Entre le PIN à 4 chiffres affiché dans la fenêtre CMD de rotation_relay.py :')||'').trim();if(!token)throw new Error('PIN Python manquant.');localStorage.setItem('ROTATION_RELAY_PIN_V1',token);}
+    let response=await fetch(base.replace(/\/$/,'')+'/media-cleanup/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Relay-Pin':token},body:'{}'});
+    if(response.status===403){localStorage.removeItem('ROTATION_RELAY_PIN_V1');token=(prompt('PIN incorrect ou renouvelé. Entre le nouveau PIN à 4 chiffres affiché dans CMD :')||'').trim();if(!token)throw new Error('PIN Python manquant.');localStorage.setItem('ROTATION_RELAY_PIN_V1',token);response=await fetch(base.replace(/\/$/,'')+'/media-cleanup/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Relay-Pin':token},body:'{}'});}
     const data=await response.json().catch(()=>({error:'Réponse Python illisible.'}));
     if(!response.ok)throw new Error(data.error||('Erreur HTTP '+response.status));
     return data;
