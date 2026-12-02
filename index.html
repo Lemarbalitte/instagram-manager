@@ -629,7 +629,7 @@ Prépare tes contenus le matin.
   </div>
   <div class="media-cleanup-card">
     <p><strong>Dossier ciblé :</strong></p>
-    <p style="overflow-wrap:anywhere">C:\Users\4636l\Documents\XuanZhi9\Pictures</p>
+    <p style="overflow-wrap:anywhere">C:\Users\4636l\Documents\XuanZhi9\Pictures (PC 1)<br>C:\Nirvana\4636l\Documents\XuanZhi9\Pictures (PC 2)</p>
     <p class="notice">Le dashboard commande le script Python sur ton PC. Seuls les fichiers image et vidéo reconnus seront supprimés, y compris dans les sous-dossiers. Les dossiers et tous les autres fichiers seront conservés.</p>
     <div class="media-cleanup-actions">
       <button type="button" class="secondary" onclick="previewMediaCleanup()">🔎 Analyser les fichiers</button>
@@ -646,7 +646,7 @@ Prépare tes contenus le matin.
     <div class="paneltitle">🔄 Rotation IP</div>
   </div>
   <div class="rotation-toolbar">
-    <div class="rotation-toolbar-text">Gère ici tes liens de rotation. Le dashboard essaie de lire la vraie réponse GET du serveur et affiche le dernier message reçu.</div>
+    <div class="rotation-toolbar-text">Dashboard GitHub Pages : le relais Python doit tourner sur le PC. Dans LDPlayer, indique l’adresse IPv4 du PC si elle est demandée. Le vrai statut HTTP et le message retourné (ex. Rotation successful / Too many requests) seront affichés.</div>
     <button type="button" class="secondary small-btn" onclick="addRotationProxy()">＋ Ajouter un lien</button>
   </div>
   <div id="rotationList" class="rotation-list"></div>
@@ -2533,206 +2533,89 @@ async function rotateOneProxy(index){
   const startedAt=new Date();
   setRotationResponse(index,'GET en cours…\n'+proxy.url,'wait');
 
-  /*
-    IMPORTANT :
-    1) On essaie d'abord de lire directement la réponse HTTP avec fetch().
-       Cela permet d'afficher le vrai contenu retourné par le lien
-       (ex. "Rotation successful", "Too many requests", etc.).
-    2) Si le serveur refuse la lecture depuis ce dashboard (CORS),
-       le navigateur ne permet pas à un HTML seul de lire le body.
-       Dans ce cas, on lance quand même le lien en iframe invisible,
-       comme dans l'ancienne version, mais on indique clairement que
-       la réponse réelle n'est pas lisible par le navigateur.
-  */
+  // Le dashboard est hébergé sur GitHub Pages. Le relais Python tourne
+  // sur le PC hôte; depuis LDPlayer, son adresse est celle du PC (pas localhost).
+  let fetchError = null;
+  const relayCandidates = [];
+  const savedRelay = (localStorage.getItem('ROTATION_RELAY_BASE_V1') || '').trim();
+  if(savedRelay) relayCandidates.push(savedRelay.replace(/\/$/, ''));
+  relayCandidates.push('http://127.0.0.1:8765');
 
-  let fetchFinished=false;
-  let fetchResponse=null;
-  let fetchBody='';
-  let fetchError=null;
+  let relaySucceeded = false;
+  const tried = new Set();
 
-  // 1) Lecture directe : fonctionne si le serveur de rotation autorise CORS.
-  try{
-    fetchResponse=await fetch(proxy.url,{
-      method:'GET',
-      mode:'cors',
-      cache:'no-store',
-      credentials:'omit',
-      redirect:'follow'
+  async function tryRelay(base){
+    const cleanBase = String(base || '').trim().replace(/\/$/, '');
+    if(!cleanBase || tried.has(cleanBase)) return false;
+    tried.add(cleanBase);
+    const relayUrl = cleanBase + '/proxy?url=' + encodeURIComponent(proxy.url);
+    let token = localStorage.getItem('ROTATION_RELAY_TOKEN_V1') || '';
+    if(!token){
+      token = prompt('Copie le code RELAY affiché dans la fenêtre CMD de rotation_relay.py :') || '';
+      if(!token.trim()) throw new Error('Code de sécurité Python manquant.');
+      token = token.trim();
+      localStorage.setItem('ROTATION_RELAY_TOKEN_V1', token);
+    }
+    let response = await fetch(relayUrl, {
+      method:'GET', mode:'cors', cache:'no-store', credentials:'omit', redirect:'follow',
+      headers:{'X-Relay-Token':token}
     });
-
-    fetchFinished=true;
-
-    try{
-      fetchBody=await fetchResponse.text();
-    }catch(bodyError){
-      fetchBody='';
+    if(response.status===403){
+      localStorage.removeItem('ROTATION_RELAY_TOKEN_V1');
+      token = (prompt('Code Python invalide ou renouvelé. Entre le nouveau code RELAY affiché dans CMD :') || '').trim();
+      if(!token) throw new Error('Code de sécurité Python manquant ou incorrect.');
+      localStorage.setItem('ROTATION_RELAY_TOKEN_V1',token);
+      response = await fetch(relayUrl,{method:'GET',mode:'cors',cache:'no-store',credentials:'omit',headers:{'X-Relay-Token':token}});
     }
-
-    const statusText=fetchResponse.status
-      ? 'HTTP '+fetchResponse.status+(fetchResponse.statusText?' — '+fetchResponse.statusText:'')
-      : 'HTTP réponse reçue';
-
-    const cleanBody=String(fetchBody||'').trim();
-
-    if(fetchResponse.ok){
-      setRotationResponse(
-        index,
-        '✓ Réponse reçue\n'+
-        statusText+
-        (cleanBody ? '\n\n'+cleanBody : '\n\nRéponse vide'),
-        'ok'
-      );
-    }else{
-      setRotationResponse(
-        index,
-        '⚠ Réponse du serveur\n'+
-        statusText+
-        (cleanBody ? '\n\n'+cleanBody : '\n\nRéponse vide'),
-        'err'
-      );
-    }
-
-  }catch(error){
-    fetchError=error;
-  }
-
-  /*
-    2) Si le serveur refuse CORS, on tente un relais HTTP configurable.
-       Le relais doit renvoyer le body du serveur de rotation.
-       Par défaut aucun relais n'est activé pour ne pas envoyer tes URLs/licences
-       à un service tiers.
-    Pour l'activer, définis dans le script :
-      const ROTATION_CORS_RELAY = 'https://TON-RELAIS/...';
-    Le relais reçoit l'URL encodée dans ?url=.
-  */
-  const ROTATION_CORS_RELAY = 'http://127.0.0.1:8765/proxy';
-
-  if(!fetchFinished && ROTATION_CORS_RELAY){
-    try{
-      const relayUrl = ROTATION_CORS_RELAY.replace(/\/$/, '') +
-        '?url=' + encodeURIComponent(proxy.url);
-
-      fetchResponse=await fetch(relayUrl,{
-        method:'GET',
-        mode:'cors',
-        cache:'no-store',
-        credentials:'omit',
-        redirect:'follow'
-      });
-
-      fetchFinished=true;
-      fetchBody=await fetchResponse.text();
-
-      const statusText=fetchResponse.status
-        ? 'HTTP '+fetchResponse.status+(fetchResponse.statusText?' — '+fetchResponse.statusText:'')
-        : 'HTTP réponse reçue';
-      const cleanBody=String(fetchBody||'').trim();
-
-      setRotationResponse(
-        index,
-        (fetchResponse.ok?'✓ Vrai message reçu via relais':'⚠ Réponse du serveur')+'\n'+
-        statusText+
-        (cleanBody?'\n\n'+cleanBody:'\n\nRéponse vide'),
-        fetchResponse.ok?'ok':'err'
-      );
-    }catch(relayError){
-      fetchError=relayError;
-    }
-  }
-
-  /*
-    Si fetch direct et relais sont bloqués par CORS, on utilise l'iframe invisible
-    uniquement pour déclencher la rotation. Le navigateur ne permet pas de lire
-    son contenu cross-origin.
-  */
-  if(!fetchFinished){
-    let frame=null;
-    let iframeStarted=false;
-
-    try{
-      frame=document.createElement('iframe');
-      frame.style.cssText=
-        'position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;'+
-        'border:0;opacity:0;pointer-events:none;';
-      frame.setAttribute('aria-hidden','true');
-      frame.src=proxy.url;
-      document.body.appendChild(frame);
-      iframeStarted=true;
-    }catch(iframeError){
-      iframeStarted=false;
-    }
-
-    if(iframeStarted){
-      const reason=(fetchError && fetchError.message)
-        ? fetchError.message
-        : 'Réponse non lisible par le navigateur';
-
-      setRotationResponse(
-        index,
-        '✓ Lien de rotation lancé\n'+
-        '⚠ Réponse non lisible depuis ce HTML\n'+
-        'Cause probable : CORS\n\n'+
-        'Le navigateur ne permet pas à cette page de lire le contenu retourné par le serveur.',
-        'wait'
-      );
-
-      let remaining=20;
-      const timer=setInterval(()=>{
-        remaining--;
-
-        if(remaining>0){
-          setRotationResponse(
-            index,
-            '✓ Lien de rotation lancé\n'+
-            '⚠ Réponse non lisible depuis ce HTML\n'+
-            'Attente : '+remaining+' secondes\n\n'+
-            'Cause probable : CORS',
-            'wait'
-          );
-        }else{
-          clearInterval(timer);
-
-          if(frame){
-            setTimeout(()=>{
-              try{frame.remove();}catch(e){}
-            },1000);
-          }
-
-          setRotationResponse(
-            index,
-            '✓ Requête de rotation lancée\n'+
-            '⚠ Message serveur impossible à lire en HTML seul\n'+
-            '20 secondes terminées.\n\n'+
-            'Si tu veux le vrai "Rotation successful" / "Too many requests", '+
-            'le serveur doit autoriser CORS.',
-            'wait'
-          );
-
-          rotationBusyIndexes.delete(index);
-          renderRotation();
-        }
-      },1000);
-
-      return;
-    }
-
+    const body = await response.text();
+    const statusText = 'HTTP ' + response.status + (response.statusText ? ' — ' + response.statusText : '');
+    const cleanBody = String(body || '').trim();
     setRotationResponse(
       index,
-      '✕ Impossible de lancer la rotation.\n'+
-      (fetchError && fetchError.message ? fetchError.message : 'Erreur inconnue'),
-      'err'
+      (response.ok ? '✓ Vrai message reçu via Python' : '⚠ Réponse réelle du serveur') + '\n' +
+      statusText + (cleanBody ? '\n\n' + cleanBody : '\n\nRéponse vide'),
+      response.ok ? 'ok' : 'err'
     );
-
-    rotationBusyIndexes.delete(index);
-    renderRotation();
-    return;
+    relaySucceeded = true;
+    return true;
   }
 
-  /*
-    Avec fetch() réussi, on a déjà reçu le vrai body du serveur.
-    On ne fait pas d'iframe supplémentaire : cela évite de lancer
-    deux rotations par erreur.
-  */
+  // Première tentative : relais déjà mémorisé ou localhost (navigateur PC).
+  for(const base of relayCandidates){
+    try{
+      if(await tryRelay(base)) break;
+    }catch(error){ fetchError = error; }
+  }
+
+  // Si le dashboard est ouvert dans LDPlayer, localhost désigne l'émulateur.
+  // On demande alors l'adresse IPv4 du PC Windows qui exécute Python.
+  if(!relaySucceeded){
+    const host = prompt(
+      'Le relais local est introuvable.\n' +
+      'Si le dashboard est ouvert dans LDPlayer, entre l’adresse IPv4 du PC qui lance rotation_relay.py (ex. 192.168.1.25).\n' +
+      'Sur le PC lui-même, laisse vide pour réessayer localhost.'
+    );
+    if(host !== null && host.trim()){
+      let base = host.trim();
+      if(!/^https?:\/\//i.test(base)) base = 'http://' + base;
+      base = base.replace(/\/$/, '');
+      if(!/\/\d+$/.test(base)) base += ':8765';
+      try{
+        if(await tryRelay(base)) localStorage.setItem('ROTATION_RELAY_BASE_V1', base);
+      }catch(error){ fetchError = error; }
+    }
+  }
+
+  if(!relaySucceeded){
+    setRotationResponse(
+      index,
+      '✕ Impossible de joindre le relais Python.\n' +
+      'Le vrai message du serveur n’a pas pu être récupéré.\n' +
+      (fetchError && fetchError.message ? fetchError.message : 'Vérifie Python, l’adresse IP du PC et le pare-feu Windows.'),
+      'err'
+    );
+  }
+
   rotationBusyIndexes.delete(index);
   renderRotation();
 }
@@ -2740,7 +2623,7 @@ async function rotateOneProxy(index){
 
 <script>
 // Nettoyage local : le script Python ne peut agir que sur le dossier fixe Pictures.
-const MEDIA_CLEANUP_API='http://127.0.0.1:8765';
+let MEDIA_CLEANUP_API=localStorage.getItem('ROTATION_RELAY_BASE_V1') || 'http://127.0.0.1:8765';
 let mediaCleanupPreviewCount=0;
 function openMediaCleanup(){
   document.getElementById('home').style.display='none';
@@ -2761,10 +2644,28 @@ function closeMediaCleanup(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 async function mediaCleanupRequest(action){
-  const response=await fetch(MEDIA_CLEANUP_API+'/media-cleanup/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-  const data=await response.json().catch(()=>({error:'Réponse Python illisible.'}));
-  if(!response.ok)throw new Error(data.error||('Erreur HTTP '+response.status));
-  return data;
+  async function send(base){
+    let token=localStorage.getItem('ROTATION_RELAY_TOKEN_V1')||'';
+    if(!token){token=(prompt('Copie le code RELAY affiché dans la fenêtre CMD de rotation_relay.py :')||'').trim();if(!token)throw new Error('Code de sécurité Python manquant.');localStorage.setItem('ROTATION_RELAY_TOKEN_V1',token);}
+    let response=await fetch(base.replace(/\/$/,'')+'/media-cleanup/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Relay-Token':token},body:'{}'});
+    if(response.status===403){localStorage.removeItem('ROTATION_RELAY_TOKEN_V1');token=(prompt('Code Python invalide ou renouvelé. Entre le nouveau code RELAY affiché dans CMD :')||'').trim();if(!token)throw new Error('Code de sécurité Python manquant.');localStorage.setItem('ROTATION_RELAY_TOKEN_V1',token);response=await fetch(base.replace(/\/$/,'')+'/media-cleanup/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Relay-Token':token},body:'{}'});}
+    const data=await response.json().catch(()=>({error:'Réponse Python illisible.'}));
+    if(!response.ok)throw new Error(data.error||('Erreur HTTP '+response.status));
+    return data;
+  }
+  try{return await send(MEDIA_CLEANUP_API);}
+  catch(firstError){
+    const host=prompt('Relais Python introuvable. Entre l’adresse IPv4 du PC qui exécute Python (ex. 192.168.1.25).');
+    if(host===null || !host.trim()) throw firstError;
+    let base=host.trim();
+    if(!/^https?:\/\//i.test(base))base='http://'+base;
+    base=base.replace(/\/$/,'');
+    if(!/\/\d+$/.test(base))base+=':8765';
+    const result=await send(base);
+    MEDIA_CLEANUP_API=base;
+    localStorage.setItem('ROTATION_RELAY_BASE_V1',base);
+    return result;
+  }
 }
 async function previewMediaCleanup(){
   const status=document.getElementById('mediaCleanupStatus');
