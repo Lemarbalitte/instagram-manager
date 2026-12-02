@@ -46,6 +46,72 @@ input[type=file]{display:none}
 .danger{background:#3a2027;color:#ff9eaa;border:1px solid #63313b}.footer{text-align:center;color:#9aa1b1;font-size:10px;margin-top:20px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#30394b;color:white;padding:11px 16px;border-radius:30px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1}
 @media(min-width:600px){header{padding:28px 22px}h1{font-size:28px}.actions{grid-template-columns:1fr 1fr 1fr}.usercard{padding:17px}}
+
+/* ===== THREADS LINKS ===== */
+#threadsPanel{display:none}
+#threadsPanel.show{display:block}
+#threadsPanel .threads-container{max-width:900px;margin:auto}
+#threadsPanel .threads-header{
+  background:#14171c;border:1px solid #252a31;border-radius:16px;
+  padding:22px;margin-bottom:20px;box-shadow:0 10px 35px rgba(0,0,0,.25)
+}
+#threadsPanel .threads-header h2{margin:0 0 8px;font-size:24px}
+#threadsPanel .threads-header p{margin:0;color:#8d96a3;font-size:14px}
+#threadsPanel .threads-group{
+  background:#14171c;border:1px solid #252a31;border-radius:16px;
+  padding:10px;margin-bottom:18px
+}
+#threadsPanel .threads-link{
+  display:flex;align-items:center;width:100%;min-height:46px;padding:0 14px;
+  margin:4px 0;color:#f1f3f5;text-decoration:none;border:1px solid transparent;
+  border-radius:10px;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .1s ease
+}
+#threadsPanel .threads-link:hover{background:#1d2229;border-color:#303640;transform:translateX(3px)}
+#threadsPanel .threads-link:active{transform:scale(.99)}
+#threadsPanel .threads-number{width:48px;flex-shrink:0;color:#68717d;font-size:13px;font-weight:bold}
+#threadsPanel .threads-username{color:#f5f7fa;font-size:15px;font-weight:500}
+#threadsPanel .threads-copy-status{
+  position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);
+  background:#20252d;border:1px solid #353c46;color:#fff;padding:11px 18px;
+  border-radius:10px;font-size:14px;opacity:0;pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease;box-shadow:0 10px 35px rgba(0,0,0,.4);z-index:10000
+}
+#threadsPanel .threads-copy-status.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){
+  #threadsPanel .threads-header{padding:18px}
+  #threadsPanel .threads-link{min-height:44px;padding:0 10px}
+  #threadsPanel .threads-number{width:42px}
+}
+
+
+/* ===== ROTATION IP ===== */
+#rotationPanel{display:none}
+#rotationPanel.show{display:block}
+#rotationPanel .rotation-list{display:grid;gap:12px}
+#rotationPanel .rotation-item{background:#111722;border:1px solid var(--line);border-radius:14px;padding:13px}
+#rotationPanel .rotation-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#rotationPanel .rotation-name{font-weight:800;flex:1;min-width:150px}
+#rotationPanel .rotation-main{background:#171e30;color:#fff;border:1px solid #343d52;padding:10px 16px}
+#rotationPanel .rotation-main:disabled{opacity:.55;cursor:wait}
+#rotationPanel .rotation-response{margin-top:10px;padding:10px;border-radius:9px;background:#0b1019;border:1px solid #293244;color:#cbd3e1;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:38px}
+#rotationPanel .rotation-response.ok{border-color:#267b5c;color:#7ee0b7}
+#rotationPanel .rotation-response.err{border-color:#85414c;color:#ffadb7}
+#rotationPanel .rotation-response.wait{border-color:#826b35;color:#f3d28a}
+#rotationPanel .hint{font-size:11px;line-height:1.5;color:var(--muted);margin:8px 1px 0}
+
+#rotationPanel .rotation-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#111722;border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:12px}
+#rotationPanel .rotation-toolbar-text{font-size:11px;color:var(--muted);line-height:1.5}
+#rotationPanel .rotation-item{display:block!important}
+#rotationPanel .rotation-item .rotation-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#rotationPanel .rotation-item .rotation-name{flex:1;min-width:150px}
+#rotationPanel .rotation-actions{display:flex;gap:7px;flex-wrap:wrap}
+#rotationPanel .rotation-edit-btn{background:#20283a;color:#fff;border:1px solid #39445c}
+#rotationPanel .rotation-delete-btn{background:#3a2026;color:#ffb5bf;border:1px solid #61313a}
+#rotationPanel .rotation-response{white-space:pre-wrap;word-break:break-word;margin-top:9px;padding:9px 10px;background:#0d121b;border:1px solid #293244;border-radius:9px;font-size:11px;line-height:1.5;color:var(--muted);min-height:18px}
+#rotationPanel .rotation-response.wait{color:#f3c969}
+#rotationPanel .rotation-response.ok{color:#48c99a}
+#rotationPanel .rotation-response.err{color:#ff9eaa}
+
 </style>
 </head>
 
@@ -73,6 +139,9 @@ input[type=file]{display:none}
 <button class="secondary" onclick="exportJSON()">↓ Save data</button>
 
 <button class="secondary danger" onclick="deleteAll()">🗑 Dell All</button>
+
+<button class="secondary" type="button" onclick="openThreads()">🧵 Threads Links</button>
+<button class="secondary" type="button" onclick="openRotation()">🔄 Rotation IP</button>
 
 </div>
 
@@ -187,6 +256,373 @@ Prépare tes contenus le matin.
 <div id="editor" style="display:none"></div>
 
 </section>
+
+
+<section id="threadsPanel" class="panel">
+  <div class="panelhead">
+    <button class="back" type="button" onclick="closeThreads()">← Retour</button>
+    <div class="paneltitle">Threads Links</div>
+  </div>
+  
+<div class="threads-header">
+<h1>Threads Links</h1>
+<p>Clique sur un profil pour copier uniquement le username</p>
+</div>
+<!-- GROUPE 1 -->
+<div class="threads-group">
+<a class="threads-link" href="https://www.instagram.com/joerogan/">
+<span class="threads-number">01.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/theovon/">
+<span class="threads-number">02.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/kaicenat/">
+<span class="threads-number">03.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/ishowspeed/">
+<span class="threads-number">04.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/adinross/">
+<span class="threads-number">05.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/druski/">
+<span class="threads-number">06.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/danawhite/">
+<span class="threads-number">07.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/davidgoggins/">
+<span class="threads-number">08.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/hubermanlab/">
+<span class="threads-number">09.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/lexfridman/">
+<span class="threads-number">10.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/mrbeast/">
+<span class="threads-number">11.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/stoolpresidente/">
+<span class="threads-number">12.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/nelkboys/">
+<span class="threads-number">13.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/patmcafeeshow/">
+<span class="threads-number">14.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/shannonsharpe84/">
+<span class="threads-number">15.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/benchwarmerbran/">
+<span class="threads-number">16.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/dudeperfect/">
+<span class="threads-number">17.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/bradleymartyn/">
+<span class="threads-number">18.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/kimkardashian/">
+<span class="threads-number">19.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/iamcardib/">
+<span class="threads-number">20.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/haileybieber//">
+<span class="threads-number">21.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/isaacperrins/">
+<span class="threads-number">22.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/celine.dept/">
+<span class="threads-number">23.</span>
+<span class="threads-username"></span>
+</a>
+</div>
+<!-- GROUPE 2 -->
+<div class="threads-group">
+<a class="threads-link" href="https://www.instagram.com/_sophiesilva_">
+<span class="threads-number">24.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/realcamillaara/">
+<span class="threads-number">25.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/allie_brink13/">
+<span class="threads-number">26.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/brookemonk/">
+<span class="threads-number">27.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/valentinabrunno/">
+<span class="threads-number">28.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/lexi_marvel/">
+<span class="threads-number">29.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/sophiedee/">
+<span class="threads-number">30.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/swfx_real/">
+<span class="threads-number">31.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/swfx_real/">
+<span class="threads-number">32.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/shakira/">
+<span class="threads-number">33.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/anastasile/">
+<span class="threads-number">34.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/lovejadet33n/">
+<span class="threads-number">35.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/thedandangler/">
+<span class="threads-number">36.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/salarrea/">
+<span class="threads-number">37.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/miakhalifa/">
+<span class="threads-number">38.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/heynikahazel/">
+<span class="threads-number">39.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/virginiasanhouse/">
+<span class="threads-number">40.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/heynikahazel/">
+<span class="threads-number">41.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/lavidadejulissa/">
+<span class="threads-number">42.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/gigihadid/">
+<span class="threads-number">43.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/masdejulissa/">
+<span class="threads-number">44.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/taylorfrankiepaul/">
+<span class="threads-number">45.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/juliaaburch/">
+<span class="threads-number">46.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/avaxreyess/">
+<span class="threads-number">47.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/jellybeanxoo/">
+<span class="threads-number">48.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/jennajohnson/">
+<span class="threads-number">49.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/kat_braden/">
+<span class="threads-number">50.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/sofiavergara/">
+<span class="threads-number">51.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/sofiavergara/">
+<span class="threads-number">52.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/aishahsofey/">
+<span class="threads-number">53.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/jlo/">
+<span class="threads-number">54.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/maddiepricelol/">
+<span class="threads-number">55.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/aivanelli/">
+<span class="threads-number">56.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/khloekardashian/">
+<span class="threads-number">57.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/natalieexking/">
+<span class="threads-number">58.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/leahhalton/">
+<span class="threads-number">59.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/sophiexraain/">
+<span class="threads-number">60.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/selenagomez/">
+<span class="threads-number">61.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/breckiehill/">
+<span class="threads-number">62.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/piperrockelle/">
+<span class="threads-number">63.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/amouranth/">
+<span class="threads-number">64.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/juliafilippo_/">
+<span class="threads-number">65.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/beautyandbrainswithatwist/">
+<span class="threads-number">66.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/beautyandbrainswithatwist/">
+<span class="threads-number">67.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/swfx_real/">
+<span class="threads-number">68.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/haleyybaylee/">
+<span class="threads-number">69.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/sarahhrvey/">
+<span class="threads-number">70.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/melimtx/">
+<span class="threads-number">71.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/itsbabytana/">
+<span class="threads-number">72.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/kristy.sarah//">
+<span class="threads-number">73.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/daddyissues_/">
+<span class="threads-number">74.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/realcamillaara/">
+<span class="threads-number">75.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/sabrinacarpenter/">
+<span class="threads-number">76.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/sondrablust/">
+<span class="threads-number">77.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/hollymadison//">
+<span class="threads-number">78.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/summerxiris/">
+<span class="threads-number">79.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/vega_thompson/">
+<span class="threads-number">80.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="https://www.instagram.com/milliebobbybrown/">
+<span class="threads-number">81.</span>
+<span class="threads-username"></span>
+</a>
+<a class="threads-link" href="xxxxxxxxxxxxxxxxxxxxxx">
+<span class="threads-number">82.</span>
+<span class="threads-username">xxxx</span>
+</a>
+<a class="threads-link" href="xxxxxxxxxxxxxxxxxxxxxx/">
+<span class="threads-number">83.</span>
+<span class="threads-username">xxxx</span>
+</a>
+</div>
+
+  <div id="threadsCopyStatus" class="threads-copy-status">✓ Username copié</div>
+</section>
+
+<section id="rotationPanel" class="panel">
+  <div class="panelhead">
+    <button class="back" type="button" onclick="closeRotation()">← Retour</button>
+    <div class="paneltitle">🔄 Rotation IP</div>
+  </div>
+  <div class="rotation-toolbar">
+    <div class="rotation-toolbar-text">Gère ici tes liens de rotation : titre, URL, ajout et suppression.</div>
+    <button type="button" class="secondary small-btn" onclick="addRotationProxy()">＋ Ajouter un lien</button>
+  </div>
+  <div id="rotationList" class="rotation-list"></div>
+</section>
+
+
 
 <div class="footer">
 Enregistrement automatique sur cet appareil • Garde une sauvegarde de tes données
@@ -1815,6 +2251,289 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey) && ['+','=','-','0'].includes(e.key)) e.preventDefault();
 });
+</script>
+
+<script>
+
+function openThreads(){
+  document.getElementById('home').style.display='none';
+  document.getElementById('detail').classList.remove('show');
+  document.getElementById('threadsPanel').classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+  initThreadsLinks();
+}
+
+function closeThreads(){
+  document.getElementById('threadsPanel').classList.remove('show');
+  document.getElementById('home').style.display='block';
+  renderList();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+let threadsInitialized=false;
+function initThreadsLinks(){
+  if(threadsInitialized) return;
+  threadsInitialized=true;
+
+  document.querySelectorAll('#threadsPanel .threads-link').forEach(function(link){
+    const usernameElement=link.querySelector('.threads-username');
+    let username='';
+
+    try{
+      const url=new URL(link.href);
+      if(url.hostname.includes('instagram.com')){
+        username=url.pathname.replace(/^\/+|\/+$/g,'');
+        if(username) usernameElement.textContent=username;
+      }
+    }catch(error){}
+
+    link.addEventListener('click',async function(event){
+      event.preventDefault();
+      const textToCopy=usernameElement.textContent.trim();
+      if(!textToCopy) return;
+
+      try{
+        await navigator.clipboard.writeText(textToCopy);
+        showThreadsCopied();
+      }catch(error){
+        try{
+          const textarea=document.createElement('textarea');
+          textarea.value=textToCopy;
+          textarea.style.position='fixed';
+          textarea.style.left='-9999px';
+          textarea.style.top='0';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          document.execCommand('copy');
+          textarea.remove();
+          showThreadsCopied();
+        }catch(fallbackError){
+          console.error('Impossible de copier le username :',fallbackError);
+        }
+      }
+    });
+  });
+}
+
+function showThreadsCopied(){
+  const status=document.getElementById('threadsCopyStatus');
+  status.textContent='✓ Username copié';
+  status.classList.add('show');
+  clearTimeout(window.threadsCopyTimer);
+  window.threadsCopyTimer=setTimeout(function(){
+    status.classList.remove('show');
+  },1200);
+}
+
+</script>
+
+
+<script>
+// Liens de rotation personnalisables : ajout, modification et suppression.
+const ROTATION_STORE='rotation_ip_links_v2';
+const DEFAULT_ROTATION_PROXIES = [
+  {name:'Rotation IP - D', url:'https://i.fxdx.in/actionlinks/do/changeip/vFMwQUjERKCSW2whEIMdTw'},
+  {name:'Rotation IP - G', url:'https://rotateip.ddns.net/backend/api_v1/proxy/change-ip?license=6a923caf-1e74-447b-a3df-6ca892837eb7'},
+  {name:'Rotation IP - X', url:'https://rotateip.ddns.net/backend/api_v1/proxy/change-ip?license=bb70d499-a800-4447-bda4-f945b5f26182'},
+  {name:'Rotation IP - M1 Dam', url:'https://i.fxdx.in/actionlinks/do/changeip/0ambrTi0S9apSZet4X8g-Q'},
+  {name:'Rotation IP - M2 Mam', url:'https://i.fxdx.in/actionlinks/do/changeip/_C-QdKR_QxKcOGM0tcNRTg'}
+];
+let ROTATION_PROXIES=[];
+const MAX_PARALLEL_ROTATIONS=3;
+const rotationBusyIndexes=new Set();
+
+function loadRotationProxies(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(ROTATION_STORE)||'null');
+    ROTATION_PROXIES=Array.isArray(saved)&&saved.length?saved:DEFAULT_ROTATION_PROXIES.map(x=>({...x}));
+  }catch(e){
+    ROTATION_PROXIES=DEFAULT_ROTATION_PROXIES.map(x=>({...x}));
+  }
+  localStorage.setItem(ROTATION_STORE,JSON.stringify(ROTATION_PROXIES));
+}
+loadRotationProxies();
+
+function saveRotationProxies(){
+  localStorage.setItem(ROTATION_STORE,JSON.stringify(ROTATION_PROXIES));
+}
+
+function openRotation(){
+  document.getElementById('home').style.display='none';
+  document.getElementById('detail').classList.remove('show');
+  document.getElementById('threadsPanel').classList.remove('show');
+  document.getElementById('rotationPanel').classList.add('show');
+  renderRotation();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeRotation(){
+  document.getElementById('rotationPanel').classList.remove('show');
+  document.getElementById('home').style.display='block';
+  renderList();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderRotation(){
+  const list=document.getElementById('rotationList');
+  if(!list)return;
+  list.innerHTML='';
+  if(!ROTATION_PROXIES.length){
+    const empty=document.createElement('div');
+    empty.className='rotation-box';
+    empty.textContent='Aucun lien de rotation. Clique sur « Ajouter un lien ». ';
+    list.appendChild(empty);
+    return;
+  }
+  ROTATION_PROXIES.forEach((proxy,index)=>{
+    const card=document.createElement('div');
+    card.className='rotation-item';
+    const row=document.createElement('div');
+    row.className='rotation-row';
+
+    const name=document.createElement('div');
+    name.className='rotation-name';
+    name.textContent=proxy.name||('Rotation IP '+(index+1));
+
+    const actions=document.createElement('div');
+    actions.className='rotation-actions';
+
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='rotation-main small-btn';
+    button.textContent=rotationBusyIndexes.has(index)?'Attente…':'🔄 ROTATE';
+    button.disabled=rotationBusyIndexes.has(index) || rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS;
+    button.addEventListener('click',()=>rotateOneProxy(index));
+
+    const edit=document.createElement('button');
+    edit.type='button';
+    edit.className='rotation-edit-btn small-btn';
+    edit.textContent='✏ Modifier';
+    edit.disabled=rotationBusyIndexes.size>0;
+    edit.addEventListener('click',()=>editRotationProxy(index));
+
+    const del=document.createElement('button');
+    del.type='button';
+    del.className='rotation-delete-btn small-btn';
+    del.textContent='🗑 Supprimer';
+    del.disabled=rotationBusyIndexes.size>0;
+    del.addEventListener('click',()=>deleteRotationProxy(index));
+
+    actions.append(button,edit,del);
+    row.append(name,actions);
+
+    const response=document.createElement('div');
+    response.id='rotationResponse'+index;
+    response.className='rotation-response';
+    response.textContent='En attente de rotation.';
+
+    card.append(row,response);
+    list.appendChild(card);
+  });
+}
+
+function addRotationProxy(){
+  const name=prompt('Nom de l’instance à afficher :','M1');
+  if(name===null)return;
+  const cleanName=name.trim();
+  if(!cleanName){alert('Le nom de l’instance ne peut pas être vide.');return;}
+
+  const url=prompt('Lien de rotation IP :','https://');
+  if(url===null)return;
+  const cleanUrl=url.trim();
+  if(!/^https?:\/\//i.test(cleanUrl)){alert('Lien invalide : il doit commencer par http:// ou https://');return;}
+
+  ROTATION_PROXIES.push({name:cleanName,url:cleanUrl});
+  saveRotationProxies();
+  renderRotation();
+}
+
+function editRotationProxy(index){
+  const proxy=ROTATION_PROXIES[index];
+  if(!proxy)return;
+  const name=prompt('Nom de l’instance :',proxy.name);
+  if(name===null)return;
+  const cleanName=name.trim();
+  if(!cleanName){alert('Le nom de l’instance ne peut pas être vide.');return;}
+
+  const url=prompt('Lien de rotation IP :',proxy.url);
+  if(url===null)return;
+  const cleanUrl=url.trim();
+  if(!/^https?:\/\//i.test(cleanUrl)){alert('Lien invalide : il doit commencer par http:// ou https://');return;}
+
+  proxy.name=cleanName;
+  proxy.url=cleanUrl;
+  saveRotationProxies();
+  renderRotation();
+}
+
+function deleteRotationProxy(index){
+  const proxy=ROTATION_PROXIES[index];
+  if(!proxy)return;
+  if(!confirm('Supprimer le lien « '+proxy.name+' » ?'))return;
+  ROTATION_PROXIES.splice(index,1);
+  saveRotationProxies();
+  renderRotation();
+}
+
+function setRotationResponse(index,message,state=''){
+  const box=document.getElementById('rotationResponse'+index);
+  if(!box)return;
+  box.className='rotation-response'+(state?' '+state:'');
+  box.textContent=message;
+}
+
+async function rotateOneProxy(index){
+  const proxy=ROTATION_PROXIES[index];
+  if(!proxy || !proxy.url)return;
+  if(rotationBusyIndexes.has(index))return;
+  if(rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS){
+    toast('Maximum 3 rotations en même temps.');
+    return;
+  }
+
+  rotationBusyIndexes.add(index);
+  renderRotation();
+
+  // Chaque rotation utilise son propre iframe invisible : jusqu'à 3 rotations
+  // peuvent ainsi être lancées simultanément en arrière-plan.
+  let requestSent=false;
+  let frame=null;
+  try{
+    frame=document.createElement('iframe');
+    frame.style.cssText='position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;border:0;opacity:0;pointer-events:none;';
+    frame.setAttribute('aria-hidden','true');
+    frame.src=proxy.url;
+    document.body.appendChild(frame);
+    requestSent=true;
+  }catch(error){
+    requestSent=false;
+  }
+
+  if(!requestSent){
+    setRotationResponse(index,'Échec : le lien n’a pas pu être lancé.','err');
+    rotationBusyIndexes.delete(index);
+    renderRotation();
+    return;
+  }
+
+  // Une page HTML locale ne peut pas lire la réponse d’un autre domaine sans CORS.
+  // On confirme donc le lancement de la requête, puis on garde le compte à rebours.
+  let remaining=20;
+  setRotationResponse(index,'✓ Rotation lancée en arrière-plan.\nAttente : '+remaining+' secondes','wait');
+
+  const timer=setInterval(()=>{
+    remaining--;
+    if(remaining>0){
+      setRotationResponse(index,'✓ Rotation lancée en arrière-plan.\nAttente : '+remaining+' secondes','wait');
+    }else{
+      clearInterval(timer);
+      if(frame){setTimeout(()=>{try{frame.remove();}catch(e){}},1000);}
+      setRotationResponse(index,'✓ Rotation lancée.\n20 secondes terminées.','ok');
+      rotationBusyIndexes.delete(index);
+      renderRotation();
+    }
+  },1000);
+}
 </script>
 
 </body>
