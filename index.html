@@ -646,7 +646,7 @@ Prépare tes contenus le matin.
     <div class="paneltitle">🔄 Rotation IP</div>
   </div>
   <div class="rotation-toolbar">
-    <div class="rotation-toolbar-text">Dashboard GitHub Pages : le relais Python doit tourner sur le PC. Dans LDPlayer, indique l’adresse IPv4 du PC si elle est demandée. Connexion au relais avec un PIN à 4 chiffres (à saisir une seule fois par appareil). Le vrai statut HTTP et le message retourné seront affichés.</div>
+    <div class="rotation-toolbar-text">Relais Python : connexion automatique au PC 192.168.1.199:8765. Aucun PIN ni saisie d’adresse IP. Le vrai statut HTTP et le message retourné seront affichés.</div>
     <button type="button" class="secondary small-btn" onclick="addRotationProxy()">＋ Ajouter un lien</button>
   </div>
   <div id="rotationList" class="rotation-list"></div>
@@ -671,6 +671,8 @@ const PROFILE_STORE='insta_mobile_profiles_v3';
 const CTA_STORE='insta_mobile_global_ctas_v1';
 const CAPTION_STORE='insta_mobile_global_captions_v1';
 const DESCRIPTION_STORE='insta_mobile_global_descriptions_v1';
+// Adresse du relais fixe ; aucune demande de PIN ou d'adresse IP.
+
 const DEFAULT_DESCRIPTIONS=[
 "#love #usa #celebrity",
 "#explore #usa #celebrity",
@@ -2533,77 +2535,28 @@ async function rotateOneProxy(index){
   const startedAt=new Date();
   setRotationResponse(index,'GET en cours…\n'+proxy.url,'wait');
 
-  // Le dashboard est hébergé sur GitHub Pages. Le relais Python tourne
-  // sur le PC hôte; depuis LDPlayer, son adresse est celle du PC (pas localhost).
+  // Adresse fixe du PC qui héberge le relais Python.
+  // PC, LDPlayer et iPhone utilisent la même adresse sur le réseau local.
+  const RELAY_BASE = 'http://192.168.1.199:8765';
   let fetchError = null;
-  const relayCandidates = [];
-  const savedRelay = (localStorage.getItem('ROTATION_RELAY_BASE_V1') || '').trim();
-  if(savedRelay) relayCandidates.push(savedRelay.replace(/\/$/, ''));
-  relayCandidates.push('http://127.0.0.1:8765');
-
   let relaySucceeded = false;
-  const tried = new Set();
-
-  async function tryRelay(base){
-    const cleanBase = String(base || '').trim().replace(/\/$/, '');
-    if(!cleanBase || tried.has(cleanBase)) return false;
-    tried.add(cleanBase);
-    const relayUrl = cleanBase + '/proxy?url=' + encodeURIComponent(proxy.url);
-    let token = localStorage.getItem('ROTATION_RELAY_PIN_V1') || '';
-    if(!token){
-      token = prompt('Entre le PIN à 4 chiffres affiché dans la fenêtre CMD de rotation_relay.py :') || '';
-      if(!token.trim()) throw new Error('PIN Python manquant.');
-      token = token.trim();
-      localStorage.setItem('ROTATION_RELAY_PIN_V1', token);
-    }
-    let response = await fetch(relayUrl, {
-      method:'GET', mode:'cors', cache:'no-store', credentials:'omit', redirect:'follow',
-      headers:{'X-Relay-Pin':token}
+  try{
+    const relayUrl = RELAY_BASE + '/proxy?url=' + encodeURIComponent(proxy.url);
+    const response = await fetch(relayUrl, {
+      method:'GET', mode:'cors', cache:'no-store', credentials:'omit', redirect:'follow'
     });
-    if(response.status===403){
-      localStorage.removeItem('ROTATION_RELAY_PIN_V1');
-      token = (prompt('PIN incorrect ou renouvelé. Entre le nouveau PIN à 4 chiffres affiché dans CMD :') || '').trim();
-      if(!token) throw new Error('PIN Python manquant ou incorrect.');
-      localStorage.setItem('ROTATION_RELAY_PIN_V1',token);
-      response = await fetch(relayUrl,{method:'GET',mode:'cors',cache:'no-store',credentials:'omit',headers:{'X-Relay-Pin':token}});
-    }
     const body = await response.text();
     const statusText = 'HTTP ' + response.status + (response.statusText ? ' — ' + response.statusText : '');
     const cleanBody = String(body || '').trim();
     setRotationResponse(
       index,
-      (response.ok ? '✓ Vrai message reçu via Python' : '⚠ Réponse réelle du serveur') + '\n' +
-      statusText + (cleanBody ? '\n\n' + cleanBody : '\n\nRéponse vide'),
+      (response.ok ? '✓ Vrai message reçu via Python' : '⚠ Réponse réelle du serveur') + '\\n' +
+      statusText + (cleanBody ? '\\n\\n' + cleanBody : '\\n\\nRéponse vide'),
       response.ok ? 'ok' : 'err'
     );
     relaySucceeded = true;
-    return true;
-  }
-
-  // Première tentative : relais déjà mémorisé ou localhost (navigateur PC).
-  for(const base of relayCandidates){
-    try{
-      if(await tryRelay(base)) break;
-    }catch(error){ fetchError = error; }
-  }
-
-  // Si le dashboard est ouvert dans LDPlayer, localhost désigne l'émulateur.
-  // On demande alors l'adresse IPv4 du PC Windows qui exécute Python.
-  if(!relaySucceeded){
-    const host = prompt(
-      'Le relais local est introuvable.\n' +
-      'Si le dashboard est ouvert dans LDPlayer, entre l’adresse IPv4 du PC qui lance rotation_relay.py (ex. 192.168.1.25).\n' +
-      'Sur le PC lui-même, laisse vide pour réessayer localhost.'
-    );
-    if(host !== null && host.trim()){
-      let base = host.trim();
-      if(!/^https?:\/\//i.test(base)) base = 'http://' + base;
-      base = base.replace(/\/$/, '');
-      if(!/\/\d+$/.test(base)) base += ':8765';
-      try{
-        if(await tryRelay(base)) localStorage.setItem('ROTATION_RELAY_BASE_V1', base);
-      }catch(error){ fetchError = error; }
-    }
+  }catch(error){
+    fetchError = error;
   }
 
   if(!relaySucceeded){
@@ -2611,7 +2564,7 @@ async function rotateOneProxy(index){
       index,
       '✕ Impossible de joindre le relais Python.\n' +
       'Le vrai message du serveur n’a pas pu être récupéré.\n' +
-      (fetchError && fetchError.message ? fetchError.message : 'Vérifie Python, l’adresse IP du PC et le pare-feu Windows.'),
+      (fetchError && fetchError.message ? fetchError.message : 'Vérifie que Python est lancé, que le PC utilise 192.168.1.199 et que le pare-feu autorise le port 8765.'),
       'err'
     );
   }
@@ -2623,7 +2576,7 @@ async function rotateOneProxy(index){
 
 <script>
 // Nettoyage local : le script Python ne peut agir que sur le dossier fixe Pictures.
-let MEDIA_CLEANUP_API=localStorage.getItem('ROTATION_RELAY_BASE_V1') || 'http://127.0.0.1:8765';
+let MEDIA_CLEANUP_API='http://192.168.1.199:8765';
 let mediaCleanupPreviewCount=0;
 function openMediaCleanup(){
   document.getElementById('home').style.display='none';
@@ -2644,28 +2597,15 @@ function closeMediaCleanup(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 async function mediaCleanupRequest(action){
-  async function send(base){
-    let token=localStorage.getItem('ROTATION_RELAY_PIN_V1')||'';
-    if(!token){token=(prompt('Entre le PIN à 4 chiffres affiché dans la fenêtre CMD de rotation_relay.py :')||'').trim();if(!token)throw new Error('PIN Python manquant.');localStorage.setItem('ROTATION_RELAY_PIN_V1',token);}
-    let response=await fetch(base.replace(/\/$/,'')+'/media-cleanup/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Relay-Pin':token},body:'{}'});
-    if(response.status===403){localStorage.removeItem('ROTATION_RELAY_PIN_V1');token=(prompt('PIN incorrect ou renouvelé. Entre le nouveau PIN à 4 chiffres affiché dans CMD :')||'').trim();if(!token)throw new Error('PIN Python manquant.');localStorage.setItem('ROTATION_RELAY_PIN_V1',token);response=await fetch(base.replace(/\/$/,'')+'/media-cleanup/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Relay-Pin':token},body:'{}'});}
-    const data=await response.json().catch(()=>({error:'Réponse Python illisible.'}));
-    if(!response.ok)throw new Error(data.error||('Erreur HTTP '+response.status));
-    return data;
-  }
-  try{return await send(MEDIA_CLEANUP_API);}
-  catch(firstError){
-    const host=prompt('Relais Python introuvable. Entre l’adresse IPv4 du PC qui exécute Python (ex. 192.168.1.25).');
-    if(host===null || !host.trim()) throw firstError;
-    let base=host.trim();
-    if(!/^https?:\/\//i.test(base))base='http://'+base;
-    base=base.replace(/\/$/,'');
-    if(!/\/\d+$/.test(base))base+=':8765';
-    const result=await send(base);
-    MEDIA_CLEANUP_API=base;
-    localStorage.setItem('ROTATION_RELAY_BASE_V1',base);
-    return result;
-  }
+  const base=MEDIA_CLEANUP_API.replace(/\/$/,'');
+  const response=await fetch(base+'/media-cleanup/'+action,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:'{}'
+  });
+  const data=await response.json().catch(()=>({error:'Réponse Python illisible.'}));
+  if(!response.ok)throw new Error(data.error||('Erreur HTTP '+response.status));
+  return data;
 }
 async function previewMediaCleanup(){
   const status=document.getElementById('mediaCleanupStatus');
