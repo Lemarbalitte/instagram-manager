@@ -112,10 +112,22 @@ input[type=file]{display:none}
 #rotationPanel .rotation-toolbar-text{font-size:11px;color:var(--muted);line-height:1.5}
 #rotationPanel .rotation-item{display:block!important}
 #rotationPanel .rotation-item .rotation-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#rotationPanel .rotation-item .rotation-name{flex:1;min-width:150px}
-#rotationPanel .rotation-actions{display:flex;gap:7px;flex-wrap:wrap}
-#rotationPanel .rotation-edit-btn{background:#20283a;color:#fff;border:1px solid #39445c}
-#rotationPanel .rotation-delete-btn{background:#3a2026;color:#ffb5bf;border:1px solid #61313a}
+#rotationPanel .rotation-item .rotation-name{flex:1;min-width:0;overflow-wrap:anywhere}
+#rotationPanel .rotation-actions{display:grid;grid-template-columns:minmax(112px,1fr) 42px 42px;gap:7px;align-items:center;flex-shrink:0}
+#rotationPanel .rotation-actions button{min-width:0;min-height:42px;padding:8px 9px;display:grid;place-items:center}
+#rotationPanel .rotation-edit-btn{background:#20283a;color:#fff;border:1px solid #39445c;font-size:19px}
+#rotationPanel .rotation-delete-btn{background:#3a2026;color:#ffb5bf;border:1px solid #61313a;font-size:18px}
+#rotationPanel .rotation-main:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.65)}
+#rotationPanel .rotation-edit-btn:disabled,#rotationPanel .rotation-delete-btn:disabled{opacity:.4;cursor:not-allowed}
+.editactions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.editactions button{min-height:44px}
+.editactions .icon-action{font-size:20px;padding:10px}
+@media(max-width:420px){
+  #rotationPanel .rotation-item{padding:10px}
+  #rotationPanel .rotation-item .rotation-row{gap:8px;flex-wrap:nowrap}
+  #rotationPanel .rotation-actions{grid-template-columns:minmax(94px,1fr) 40px 40px;gap:5px}
+  #rotationPanel .rotation-actions button{min-height:40px;padding:7px}
+}
 #rotationPanel .rotation-response{white-space:pre-wrap;word-break:break-word;margin-top:9px;padding:9px 10px;background:#0d121b;border:1px solid #293244;border-radius:9px;font-size:11px;line-height:1.5;color:var(--muted);min-height:18px}
 #rotationPanel .rotation-response.wait{color:#f3c969}
 #rotationPanel .rotation-response.ok{color:#48c99a}
@@ -261,8 +273,8 @@ Prépare tes contenus le matin.
 <div id="fields"></div>
 
 <div class="editactions">
-<button class="primary" onclick="toggleEdit(true)">✎ Modifier</button>
-<button class="secondary danger" onclick="deleteCurrent()">Supprimer</button>
+<button class="primary icon-action" type="button" title="Modifier le profil" aria-label="Modifier le profil" onclick="toggleEdit(true)">✎</button>
+<button class="secondary danger icon-action" type="button" title="Supprimer le profil" aria-label="Supprimer le profil" onclick="deleteCurrent()">🗑</button>
 </div>
 
 <div id="editor" style="display:none"></div>
@@ -630,7 +642,7 @@ Prépare tes contenus le matin.
   <div class="media-cleanup-card">
     <p><strong>Dossier ciblé :</strong></p>
     <p style="overflow-wrap:anywhere">C:\Users\4636l\Documents\XuanZhi9\Pictures (PC 1)<br>C:\Nirvana\4636l\Documents\XuanZhi9\Pictures (PC 2)</p>
-    <p class="notice">Le dashboard commande le script Python sur ton PC. Seuls les fichiers image et vidéo reconnus seront supprimés, y compris dans les sous-dossiers. Les dossiers et tous les autres fichiers seront conservés.</p>
+    <p class="notice">Le nettoyage examine uniquement les fichiers image et vidéo directement dans Pictures. Les sous-dossiers ne sont jamais ouverts, analysés ni modifiés. Leurs fichiers restent intacts.</p>
     <div class="media-cleanup-actions">
       <button type="button" class="secondary" onclick="previewMediaCleanup()">🔎 Analyser les fichiers</button>
       <button type="button" class="secondary danger" id="deleteMediaButton" onclick="executeMediaCleanup()" disabled>🗑 Supprimer les images et vidéos</button>
@@ -646,7 +658,7 @@ Prépare tes contenus le matin.
     <div class="paneltitle">🔄 Rotation IP</div>
   </div>
   <div class="rotation-toolbar">
-    <div class="rotation-toolbar-text">Relais Python : connexion automatique au PC 192.168.1.199:8765. Aucun PIN ni saisie d’adresse IP. Le vrai statut HTTP et le message retourné seront affichés.</div>
+    <div class="rotation-toolbar-text">Relais Python : connexion automatique au PC 192.168.1.199:8765. Aucun PIN ni saisie d’adresse IP. Seul le message retourné par le serveur sera affiché.</div>
     <button type="button" class="secondary small-btn" onclick="addRotationProxy()">＋ Ajouter un lien</button>
   </div>
   <div id="rotationList" class="rotation-list"></div>
@@ -2366,10 +2378,10 @@ function showThreadsCopied(){
 const ROTATION_STORE='rotation_ip_links_v2';
 const DEFAULT_ROTATION_PROXIES = [
   {name:'Damien 256', url:'https://i.fxdx.in/actionlinks/do/changeip/vFMwQUjERKCSW2whEIMdTw'},
-  {name:'Ghoulz', url:'https://rotateip.ddns.net/backend/api_v1/proxy/change-ip?license=6a923caf-1e74-447b-a3df-6ca892837eb7'},
-  {name:'Xevdev', url:'https://rotateip.ddns.net/backend/api_v1/proxy/change-ip?license=bb70d499-a800-4447-bda4-f945b5f26182'},
   {name:'M1', url:'https://i.fxdx.in/actionlinks/do/changeip/0ambrTi0S9apSZet4X8g-Q'},
-  {name:'M2', url:'https://i.fxdx.in/actionlinks/do/changeip/_C-QdKR_QxKcOGM0tcNRTg'}
+  {name:'M2', url:'https://i.fxdx.in/actionlinks/do/changeip/_C-QdKR_QxKcOGM0tcNRTg'},
+  {name:'M3', url:'https://rotateip.ddns.net/backend/api_v1/proxy/change-ip?license=46762007-42ce-4101-afbc-0cdfe106c539'},
+  {name:'M4', url:'https://i.fxdx.in/actionlinks/do/changeip/_C-QdKR_QxKcOGM0tcNRTg'}
 ];
 let ROTATION_PROXIES=[];
 const MAX_PARALLEL_ROTATIONS=3;
@@ -2377,6 +2389,27 @@ const rotationBusyIndexes=new Set();
 // Conserve le dernier message de chaque rotation lorsque renderRotation()
 // reconstruit les cartes (par exemple après la fin d'une requête).
 const rotationResponseStates=new Map();
+const rotationCooldownUntil=new Map();
+const ROTATION_COOLDOWN_MS=20000;
+
+function rotationSecondsLeft(url){
+  const until=rotationCooldownUntil.get(url)||0;
+  return Math.max(0,Math.ceil((until-Date.now())/1000));
+}
+
+function updateRotationCooldownButtons(){
+  document.querySelectorAll('#rotationList [data-rotation-url]').forEach(button=>{
+    const index=Number(button.dataset.rotationIndex);
+    const url=button.dataset.rotationUrl;
+    const seconds=rotationSecondsLeft(url);
+    if(seconds<=0)rotationCooldownUntil.delete(url);
+    const busy=rotationBusyIndexes.has(index);
+    button.disabled=busy||seconds>0||rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS;
+    button.textContent=busy?'…':(seconds>0?'⏳ '+seconds+'s':'↻ ROTATE');
+  });
+}
+
+setInterval(updateRotationCooldownButtons,1000);
 
 function loadRotationProxies(){
   try{
@@ -2435,21 +2468,28 @@ function renderRotation(){
     const button=document.createElement('button');
     button.type='button';
     button.className='rotation-main small-btn';
-    button.textContent=rotationBusyIndexes.has(index)?'Attente…':'🔄 ROTATE';
-    button.disabled=rotationBusyIndexes.has(index) || rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS;
+    button.dataset.rotationIndex=String(index);
+    button.dataset.rotationUrl=proxy.url;
+    const cooldown=rotationSecondsLeft(proxy.url);
+    button.textContent=rotationBusyIndexes.has(index)?'…':(cooldown>0?'⏳ '+cooldown+'s':'↻ ROTATE');
+    button.disabled=rotationBusyIndexes.has(index) || cooldown>0 || rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS;
     button.addEventListener('click',()=>rotateOneProxy(index));
 
     const edit=document.createElement('button');
     edit.type='button';
     edit.className='rotation-edit-btn small-btn';
-    edit.textContent='✏ Modifier';
+    edit.textContent='✎';
+    edit.title='Modifier le lien';
+    edit.setAttribute('aria-label','Modifier le lien');
     edit.disabled=rotationBusyIndexes.size>0;
     edit.addEventListener('click',()=>editRotationProxy(index));
 
     const del=document.createElement('button');
     del.type='button';
     del.className='rotation-delete-btn small-btn';
-    del.textContent='🗑 Supprimer';
+    del.textContent='🗑';
+    del.title='Supprimer le lien';
+    del.setAttribute('aria-label','Supprimer le lien');
     del.disabled=rotationBusyIndexes.size>0;
     del.addEventListener('click',()=>deleteRotationProxy(index));
 
@@ -2524,6 +2564,7 @@ async function rotateOneProxy(index){
   const proxy=ROTATION_PROXIES[index];
   if(!proxy || !proxy.url)return;
   if(rotationBusyIndexes.has(index))return;
+  if(rotationSecondsLeft(proxy.url)>0)return;
   if(rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS){
     toast('Maximum 3 rotations en même temps.');
     return;
@@ -2531,46 +2572,26 @@ async function rotateOneProxy(index){
 
   rotationBusyIndexes.add(index);
   renderRotation();
+  setRotationResponse(index,'Rotation en cours…','wait');
 
-  const startedAt=new Date();
-  setRotationResponse(index,'GET en cours…\n'+proxy.url,'wait');
-
-  // Adresse fixe du PC qui héberge le relais Python.
-  // PC, LDPlayer et iPhone utilisent la même adresse sur le réseau local.
-  const RELAY_BASE = 'https://192.168.1.199:8765';
-  let fetchError = null;
-  let relaySucceeded = false;
+  const RELAY_BASE='https://192.168.1.199:8765';
   try{
-    const relayUrl = RELAY_BASE + '/proxy?url=' + encodeURIComponent(proxy.url);
-    const response = await fetch(relayUrl, {
-      method:'GET', mode:'cors', cache:'no-store', credentials:'omit', redirect:'follow'
+    const relayUrl=RELAY_BASE+'/proxy?url='+encodeURIComponent(proxy.url);
+    const response=await fetch(relayUrl,{
+      method:'GET',mode:'cors',cache:'no-store',credentials:'omit',redirect:'follow'
     });
-    const body = await response.text();
-    const statusText = 'HTTP ' + response.status + (response.statusText ? ' — ' + response.statusText : '');
-    const cleanBody = String(body || '').trim();
-    setRotationResponse(
-      index,
-      (response.ok ? '✓ Vrai message reçu via Python' : '⚠ Réponse réelle du serveur') + '\\n' +
-      statusText + (cleanBody ? '\\n\\n' + cleanBody : '\\n\\nRéponse vide'),
-      response.ok ? 'ok' : 'err'
-    );
-    relaySucceeded = true;
+    const body=(await response.text()).trim();
+    // Afficher uniquement le texte retourné par le serveur, sans métadonnées Python/HTTP.
+    const visibleMessage=body || (response.ok?'Réponse vide.':'Échec de la rotation.');
+    setRotationResponse(index,visibleMessage,response.ok?'ok':'err');
   }catch(error){
-    fetchError = error;
+    setRotationResponse(index,'Connexion impossible. Vérifie le relais et le réseau.','err');
+  }finally{
+    rotationBusyIndexes.delete(index);
+    rotationCooldownUntil.set(proxy.url,Date.now()+ROTATION_COOLDOWN_MS);
+    renderRotation();
+    updateRotationCooldownButtons();
   }
-
-  if(!relaySucceeded){
-    setRotationResponse(
-      index,
-      '✕ Impossible de joindre le relais Python.\n' +
-      'Le vrai message du serveur n’a pas pu être récupéré.\n' +
-      (fetchError && fetchError.message ? fetchError.message : 'Vérifie que Python est lancé, que le PC utilise 192.168.1.199 et que le pare-feu autorise le port 8765.'),
-      'err'
-    );
-  }
-
-  rotationBusyIndexes.delete(index);
-  renderRotation();
 }
 </script>
 
@@ -2628,7 +2649,7 @@ async function previewMediaCleanup(){
 async function executeMediaCleanup(){
   if(mediaCleanupPreviewCount<=0)return;
   const count=mediaCleanupPreviewCount;
-  if(!confirm('Confirmer la suppression définitive de '+count+' fichier(s) image/vidéo dans Pictures et ses sous-dossiers ?\n\nLes dossiers et les autres fichiers ne seront pas supprimés.'))return;
+  if(!confirm('Confirmer la suppression définitive de '+count+' fichier(s) image/vidéo directement dans Pictures ?\n\nAucun sous-dossier ne sera ouvert ou modifié.'))return;
   const status=document.getElementById('mediaCleanupStatus');
   const button=document.getElementById('deleteMediaButton');
   button.disabled=true;status.className='media-cleanup-status';status.textContent='Suppression en cours…';
@@ -2636,7 +2657,7 @@ async function executeMediaCleanup(){
     const data=await mediaCleanupRequest('delete');
     mediaCleanupPreviewCount=0;
     status.className='media-cleanup-status ok';
-    status.textContent='Nettoyage terminé. '+data.deleted+' fichier(s) supprimé(s).'+(data.failed?'\nÉchecs : '+data.failed:'')+'\nAucun dossier ni autre type de fichier n’a été supprimé.';
+    status.textContent='Nettoyage terminé. '+data.deleted+' fichier(s) supprimé(s).'+(data.failed?'\nÉchecs : '+data.failed:'')+'\nAucun sous-dossier ni fichier situé dans un sous-dossier n’a été touché.';
     document.getElementById('mediaCleanupList').textContent=(data.errors||[]).join('\n');
   }catch(error){
     status.className='media-cleanup-status err';status.textContent='Erreur pendant le nettoyage : '+error.message;
