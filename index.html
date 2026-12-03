@@ -93,6 +93,39 @@ input[type=file]{display:none}
 .media-cleanup-status.err{border-color:#85414c;color:#ffadb7}
 .media-cleanup-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .media-cleanup-list{font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;margin-top:10px}
+
+/* ===== MAJESTAPI / SMS 1 ===== */
+#majestaPanel{display:none}
+#majestaPanel.show{display:block}
+.majesta-card{background:#111722;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.majesta-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.majesta-main{background:#29233f;color:#eee8ff;border:1px solid #7763c9;min-width:150px}
+.majesta-main:disabled{opacity:.55;cursor:wait}
+.majesta-status{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1019;border:1px solid #293244;border-radius:9px;padding:11px;margin-top:12px;color:#cbd3e1;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:38px}
+.majesta-status.ok{border-color:#267b5c;color:#7ee0b7}
+.majesta-status.err{border-color:#85414c;color:#ffadb7}
+.majesta-data{display:grid;gap:9px;margin-top:12px}
+.majesta-value{background:#0d121b;border:1px solid #293244;border-radius:9px;padding:10px}
+.majesta-value b{display:block;color:var(--muted);font-size:10px;letter-spacing:.7px;margin-bottom:5px}
+.majesta-value span{font-size:14px;overflow-wrap:anywhere}
+
+
+/* ===== MAJESTAPI : 4 fournisseurs ===== */
+.majesta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.majesta-provider-card{background:#080808;border:1px solid #75664f;border-radius:17px;padding:17px;min-width:0;display:flex;flex-direction:column;gap:11px}
+.majesta-provider-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px}
+.majesta-provider-head b{display:block;color:#d4c0a2;font-size:14px}
+.majesta-provider-head small{display:block;color:#c5a989;font-size:11px;margin-top:5px;letter-spacing:.5px}
+.majesta-provider-icon{border:1px solid #28231d;border-radius:20px;padding:5px 9px;font-size:12px;white-space:nowrap}
+.majesta-provider-card .majesta-value{background:#050505;border:1px solid #504637;border-radius:10px;padding:10px;min-width:0}
+.majesta-provider-card .majesta-value b,.majesta-code b{display:block;color:#c4ad8b;font-size:10px;letter-spacing:.8px;margin-bottom:6px}
+.majesta-provider-card .majesta-value span{display:block;color:#f1dfc4;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.majesta-code{border:1px solid #504637;background:#0c0907;border-radius:10px;padding:10px}
+.majesta-code strong{font:700 23px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:3px;color:#e9c99b}
+.majesta-inline-status{font-size:11px;color:#b9a58a;align-self:center;overflow-wrap:anywhere}
+.majesta-global-actions{margin:14px 0}
+@media(max-width:720px){.majesta-grid{grid-template-columns:1fr}}
+
 /* ===== ROTATION IP ===== */
 #rotationPanel{display:none}
 #rotationPanel.show{display:block}
@@ -165,6 +198,7 @@ input[type=file]{display:none}
 
 <button class="secondary" type="button" onclick="openThreads()">🧵 Threads Links</button>
 <button class="secondary" type="button" onclick="openRotation()">🔄 Rotation IP</button>
+<button class="secondary" type="button" onclick="openMajesta()">📩 SMS 1 · Majestapi</button>
 <button class="secondary danger" type="button" onclick="openMediaCleanup()">🧹 Nettoyage médias</button>
 
 </div>
@@ -662,9 +696,51 @@ Prépare tes contenus le matin.
     <button type="button" class="secondary small-btn" onclick="addRotationProxy()">＋ Ajouter un lien</button>
   </div>
   <div id="rotationList" class="rotation-list"></div>
+
 </section>
 
-
+<section id="majestaPanel" class="panel">
+  <div class="panelhead">
+    <button class="back" type="button" onclick="closeMajesta()">← Retour</button>
+    <div class="paneltitle">📩 SMS · 4 fournisseurs Majestapi</div>
+  </div>
+  <p class="notice">Les quatre cartes affichent les numéros et les SMS déjà visibles sur Majestapi. GET lit les dernières données transmises par l’extension ; aucun nouvel achat ni nouvel envoi SMS n’est déclenché.</p>
+  <div class="majesta-grid">
+    <article class="majesta-provider-card" data-provider="herosms">
+      <div class="majesta-provider-head"><div><b>Numéro temporaire</b><small>US · HeroSMS</small></div><span class="majesta-provider-icon">🇺🇸</span></div>
+      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-herosms">—</span></div>
+      <div class="majesta-value"><b>SMS REÇU</b><span id="majestaMessage-herosms">En attente du SMS…</span></div>
+      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-herosms">—— —— ——</strong></div>
+      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('herosms')">↓ GET</button><span id="majestaStatus-herosms" class="majesta-inline-status">En attente</span></div>
+    </article>
+    <article class="majesta-provider-card" data-provider="herosms2">
+      <div class="majesta-provider-head"><div><b>Numéro temporaire</b><small>US · HeroSMS-2</small></div><span class="majesta-provider-icon">🇺🇸</span></div>
+      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-herosms2">—</span></div>
+      <div class="majesta-value"><b>SMS REÇU</b><span id="majestaMessage-herosms2">En attente du SMS…</span></div>
+      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-herosms2">—— —— ——</strong></div>
+      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('herosms2')">↓ GET</button><span id="majestaStatus-herosms2" class="majesta-inline-status">En attente</span></div>
+    </article>
+    <article class="majesta-provider-card" data-provider="smspool">
+      <div class="majesta-provider-head"><div><b>Numéro temporaire</b><small>US · SMSPool</small></div><span class="majesta-provider-icon">🇺🇸</span></div>
+      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-smspool">—</span></div>
+      <div class="majesta-value"><b>SMS REÇU</b><span id="majestaMessage-smspool">En attente du SMS…</span></div>
+      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-smspool">—— —— ——</strong></div>
+      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('smspool')">↓ GET</button><span id="majestaStatus-smspool" class="majesta-inline-status">En attente</span></div>
+    </article>
+    <article class="majesta-provider-card" data-provider="pingme">
+      <div class="majesta-provider-head"><div><b>Numéro temporaire</b><small>US · PingMe</small></div><span class="majesta-provider-icon">🇺🇸</span></div>
+      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-pingme">—</span></div>
+      <div class="majesta-value"><b>SMS REÇU</b><span id="majestaMessage-pingme">En attente du SMS…</span></div>
+      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-pingme">—— —— ——</strong></div>
+      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('pingme')">↓ GET</button><span id="majestaStatus-pingme" class="majesta-inline-status">En attente</span></div>
+    </article>
+  </div>
+  <div class="majesta-actions majesta-global-actions">
+    <button type="button" class="secondary" onclick="getAllMajestaProviders()">Actualiser les 4 blocs</button>
+    <button type="button" class="secondary" onclick="checkMajestaRelay()">Tester la connexion</button>
+  </div>
+  <div id="majestaStatus" class="majesta-status">Ouvre Majestapi dans Chrome et laisse l’extension active pour recevoir les mises à jour.</div>
+</section>
 
 <div class="footer">
 Enregistrement automatique sur cet appareil • Garde une sauvegarde de tes données
@@ -2378,10 +2454,10 @@ function showThreadsCopied(){
 const ROTATION_STORE='rotation_ip_links_v2';
 const DEFAULT_ROTATION_PROXIES = [
   {name:'Damien 256', url:'https://i.fxdx.in/actionlinks/do/changeip/vFMwQUjERKCSW2whEIMdTw'},
+  {name:'Ghoulz', url:'https://rotateip.ddns.net/backend/api_v1/proxy/change-ip?license=6a923caf-1e74-447b-a3df-6ca892837eb7'},
+  {name:'Xevdev', url:'https://rotateip.ddns.net/backend/api_v1/proxy/change-ip?license=bb70d499-a800-4447-bda4-f945b5f26182'},
   {name:'M1', url:'https://i.fxdx.in/actionlinks/do/changeip/0ambrTi0S9apSZet4X8g-Q'},
-  {name:'M2', url:'https://i.fxdx.in/actionlinks/do/changeip/_C-QdKR_QxKcOGM0tcNRTg'},
-  {name:'M3', url:'https://rotateip.ddns.net/backend/api_v1/proxy/change-ip?license=46762007-42ce-4101-afbc-0cdfe106c539'},
-  {name:'M4', url:'https://i.fxdx.in/actionlinks/do/changeip/_C-QdKR_QxKcOGM0tcNRTg'}
+  {name:'M2', url:'https://i.fxdx.in/actionlinks/do/changeip/_C-QdKR_QxKcOGM0tcNRTg'}
 ];
 let ROTATION_PROXIES=[];
 const MAX_PARALLEL_ROTATIONS=3;
@@ -2591,6 +2667,81 @@ async function rotateOneProxy(index){
     rotationCooldownUntil.set(proxy.url,Date.now()+ROTATION_COOLDOWN_MS);
     renderRotation();
     updateRotationCooldownButtons();
+  }
+}
+</script>
+
+
+<script>
+// ===== MAJESTAPI / 4 FOURNISSEURS =====
+const MAJESTA_RELAY_BASE='https://192.168.1.199:8765';
+const MAJESTA_PROVIDERS=['herosms','herosms2','smspool','pingme'];
+
+function openMajesta(){
+  document.getElementById('home').style.display='none';
+  document.getElementById('detail').classList.remove('show');
+  document.getElementById('threadsPanel').classList.remove('show');
+  document.getElementById('rotationPanel').classList.remove('show');
+  document.getElementById('mediaCleanupPanel').classList.remove('show');
+  document.getElementById('majestaPanel').classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeMajesta(){
+  document.getElementById('majestaPanel').classList.remove('show');
+  document.getElementById('home').style.display='block';
+  renderList();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setMajestaStatus(message,state=''){
+  const el=document.getElementById('majestaStatus');
+  if(!el)return;
+  el.className='majesta-status'+(state?' '+state:'');
+  el.textContent=String(message||'');
+}
+function setMajestaProviderStatus(provider,message){
+  const el=document.getElementById('majestaStatus-'+provider);
+  if(el)el.textContent=String(message||'');
+}
+function renderMajestaProvider(provider,data){
+  data=data||{};
+  const phone=document.getElementById('majestaPhone-'+provider);
+  const message=document.getElementById('majestaMessage-'+provider);
+  const code=document.getElementById('majestaCode-'+provider);
+  if(phone)phone.textContent=data.phone||'—';
+  if(message)message.textContent=data.message||'En attente du SMS…';
+  if(code)code.textContent=data.code||'—— —— ——';
+  setMajestaProviderStatus(provider,data.code?'Code reçu':(data.phone?'Numéro reçu':'En attente'));
+}
+async function getMajestaProvider(provider){
+  if(!MAJESTA_PROVIDERS.includes(provider))return;
+  setMajestaProviderStatus(provider,'Lecture…');
+  try{
+    const r=await fetch(MAJESTA_RELAY_BASE+'/majestapi/latest?provider='+encodeURIComponent(provider),{cache:'no-store',credentials:'omit'});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(data.error||('HTTP '+r.status));
+    const item=(data.providers&&data.providers[provider])||data;
+    if(!item||(!item.phone&&!item.message&&!item.code)){
+      setMajestaProviderStatus(provider,'Aucune donnée reçue');
+      return;
+    }
+    renderMajestaProvider(provider,item);
+    setMajestaStatus('Données '+provider+' récupérées. Le GET ne déclenche aucun achat ni SMS.','ok');
+  }catch(e){
+    setMajestaProviderStatus(provider,'Erreur de connexion');
+    setMajestaStatus('Récupération '+provider+' impossible : '+e.message,'err');
+  }
+}
+async function getAllMajestaProviders(){
+  await Promise.all(MAJESTA_PROVIDERS.map(getMajestaProvider));
+}
+async function checkMajestaRelay(){
+  setMajestaStatus('Vérification du relais Python…');
+  try{
+    const r=await fetch(MAJESTA_RELAY_BASE+'/health',{cache:'no-store',credentials:'omit'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    setMajestaStatus('Relais Python connecté.','ok');
+  }catch(e){
+    setMajestaStatus('Connexion au relais impossible : '+e.message,'err');
   }
 }
 </script>
