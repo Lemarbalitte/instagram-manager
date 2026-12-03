@@ -101,6 +101,7 @@ input[type=file]{display:none}
 .majesta-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .majesta-main{background:#29233f;color:#eee8ff;border:1px solid #7763c9;min-width:150px}
 .majesta-main:disabled{opacity:.55;cursor:wait}
+.majesta-delete{background:#321b20;color:#ffc0c8;border:1px solid #87434d;min-width:100px}
 .majesta-status{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1019;border:1px solid #293244;border-radius:9px;padding:11px;margin-top:12px;color:#cbd3e1;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:38px}
 .majesta-status.ok{border-color:#267b5c;color:#7ee0b7}
 .majesta-status.err{border-color:#85414c;color:#ffadb7}
@@ -120,10 +121,23 @@ input[type=file]{display:none}
 .majesta-provider-card .majesta-value{background:#050505;border:1px solid #504637;border-radius:10px;padding:10px;min-width:0}
 .majesta-provider-card .majesta-value b,.majesta-code b{display:block;color:#c4ad8b;font-size:10px;letter-spacing:.8px;margin-bottom:6px}
 .majesta-provider-card .majesta-value span{display:block;color:#f1dfc4;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
-.majesta-sms-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.majesta-sms-heading b{margin:0!important}
-.majesta-clear-btn{padding:5px 9px;border:1px solid #61313a;background:#3a2026;color:#ffb5bf;border-radius:8px;font-size:10px}
-.majesta-copyable{cursor:pointer;user-select:all}
+.majesta-copyable{
+  display:block;
+  cursor:pointer;
+  user-select:none;
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  -ms-user-select:none;
+  caret-color:transparent;
+  border-radius:6px;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.majesta-copyable.copied{
+  color:#b9ffd2!important;
+  background:#123b27;
+  box-shadow:inset 0 0 0 1px #35b96d;
+  padding:5px 7px;
+}
 .majesta-copyable:hover{filter:brightness(1.25);text-decoration:underline}
 
 .majesta-code{border:1px solid #504637;background:#0c0907;border-radius:10px;padding:10px}
@@ -714,31 +728,27 @@ Prépare tes contenus le matin.
   <div class="majesta-grid">
     <article class="majesta-provider-card" data-provider="herosms">
       <div class="majesta-provider-head"><div><b>Numéro temporaire</b><small>US · HeroSMS</small></div><span class="majesta-provider-icon">🇺🇸</span></div>
-      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-herosms" class="majesta-copyable" title="Cliquer pour copier le numéro" onclick="copyMajestaValue('majestaPhone-herosms','Numéro copié')">—</span></div>
-      <div class="majesta-value majesta-sms-value"><div class="majesta-sms-heading"><b>SMS REÇU</b><button type="button" class="majesta-clear-btn" onclick="clearMajestaSMS('herosms')">EFFACER</button></div><span id="majestaMessage-herosms">En attente du SMS…</span></div>
-      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-herosms" class="majesta-copyable" title="Cliquer pour copier le code OTP" onclick="copyMajestaValue('majestaCode-herosms','Code OTP copié')">—— —— ——</strong></div>
-      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('herosms')">↓ GET</button><span id="majestaStatus-herosms" class="majesta-inline-status">En attente</span></div>
+      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-herosms" class="majesta-copyable" title="Cliquer pour copier le numéro" onmousedown="event.preventDefault()" onclick="copyMajestaValue('majestaPhone-herosms','Numéro copié')">—</span></div>
+      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-herosms" class="majesta-copyable" title="Cliquer pour copier le code OTP" onmousedown="event.preventDefault()" onclick="copyMajestaValue('majestaCode-herosms','Code OTP copié')">—— —— ——</strong></div>
+      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('herosms')">↓ GET</button><button type="button" class="majesta-delete" onclick="deleteMajestaDisplay('herosms')">DELETE</button><span id="majestaStatus-herosms" class="majesta-inline-status">En attente</span></div>
     </article>
     <article class="majesta-provider-card" data-provider="herosms2">
       <div class="majesta-provider-head"><div><b>Numéro temporaire</b><small>US · HeroSMS-2</small></div><span class="majesta-provider-icon">🇺🇸</span></div>
-      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-herosms2" class="majesta-copyable" title="Cliquer pour copier le numéro" onclick="copyMajestaValue('majestaPhone-herosms2','Numéro copié')">—</span></div>
-      <div class="majesta-value majesta-sms-value"><div class="majesta-sms-heading"><b>SMS REÇU</b><button type="button" class="majesta-clear-btn" onclick="clearMajestaSMS('herosms2')">EFFACER</button></div><span id="majestaMessage-herosms2">En attente du SMS…</span></div>
-      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-herosms2" class="majesta-copyable" title="Cliquer pour copier le code OTP" onclick="copyMajestaValue('majestaCode-herosms2','Code OTP copié')">—— —— ——</strong></div>
-      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('herosms2')">↓ GET</button><span id="majestaStatus-herosms2" class="majesta-inline-status">En attente</span></div>
+      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-herosms2" class="majesta-copyable" title="Cliquer pour copier le numéro" onmousedown="event.preventDefault()" onclick="copyMajestaValue('majestaPhone-herosms2','Numéro copié')">—</span></div>
+      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-herosms2" class="majesta-copyable" title="Cliquer pour copier le code OTP" onmousedown="event.preventDefault()" onclick="copyMajestaValue('majestaCode-herosms2','Code OTP copié')">—— —— ——</strong></div>
+      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('herosms2')">↓ GET</button><button type="button" class="majesta-delete" onclick="deleteMajestaDisplay('herosms2')">DELETE</button><span id="majestaStatus-herosms2" class="majesta-inline-status">En attente</span></div>
     </article>
     <article class="majesta-provider-card" data-provider="smspool">
       <div class="majesta-provider-head"><div><b>Numéro temporaire</b><small>US · SMSPool</small></div><span class="majesta-provider-icon">🇺🇸</span></div>
-      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-smspool" class="majesta-copyable" title="Cliquer pour copier le numéro" onclick="copyMajestaValue('majestaPhone-smspool','Numéro copié')">—</span></div>
-      <div class="majesta-value majesta-sms-value"><div class="majesta-sms-heading"><b>SMS REÇU</b><button type="button" class="majesta-clear-btn" onclick="clearMajestaSMS('smspool')">EFFACER</button></div><span id="majestaMessage-smspool">En attente du SMS…</span></div>
-      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-smspool" class="majesta-copyable" title="Cliquer pour copier le code OTP" onclick="copyMajestaValue('majestaCode-smspool','Code OTP copié')">—— —— ——</strong></div>
-      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('smspool')">↓ GET</button><span id="majestaStatus-smspool" class="majesta-inline-status">En attente</span></div>
+      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-smspool" class="majesta-copyable" title="Cliquer pour copier le numéro" onmousedown="event.preventDefault()" onclick="copyMajestaValue('majestaPhone-smspool','Numéro copié')">—</span></div>
+      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-smspool" class="majesta-copyable" title="Cliquer pour copier le code OTP" onmousedown="event.preventDefault()" onclick="copyMajestaValue('majestaCode-smspool','Code OTP copié')">—— —— ——</strong></div>
+      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('smspool')">↓ GET</button><button type="button" class="majesta-delete" onclick="deleteMajestaDisplay('smspool')">DELETE</button><span id="majestaStatus-smspool" class="majesta-inline-status">En attente</span></div>
     </article>
     <article class="majesta-provider-card" data-provider="pingme">
       <div class="majesta-provider-head"><div><b>Numéro temporaire</b><small>US · PingMe</small></div><span class="majesta-provider-icon">🇺🇸</span></div>
-      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-pingme" class="majesta-copyable" title="Cliquer pour copier le numéro" onclick="copyMajestaValue('majestaPhone-pingme','Numéro copié')">—</span></div>
-      <div class="majesta-value majesta-sms-value"><div class="majesta-sms-heading"><b>SMS REÇU</b><button type="button" class="majesta-clear-btn" onclick="clearMajestaSMS('pingme')">EFFACER</button></div><span id="majestaMessage-pingme">En attente du SMS…</span></div>
-      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-pingme" class="majesta-copyable" title="Cliquer pour copier le code OTP" onclick="copyMajestaValue('majestaCode-pingme','Code OTP copié')">—— —— ——</strong></div>
-      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('pingme')">↓ GET</button><span id="majestaStatus-pingme" class="majesta-inline-status">En attente</span></div>
+      <div class="majesta-value"><b>NUMÉRO</b><span id="majestaPhone-pingme" class="majesta-copyable" title="Cliquer pour copier le numéro" onmousedown="event.preventDefault()" onclick="copyMajestaValue('majestaPhone-pingme','Numéro copié')">—</span></div>
+      <div class="majesta-code"><b>CODE OTP · 6 CHIFFRES</b><strong id="majestaCode-pingme" class="majesta-copyable" title="Cliquer pour copier le code OTP" onmousedown="event.preventDefault()" onclick="copyMajestaValue('majestaCode-pingme','Code OTP copié')">—— —— ——</strong></div>
+      <div class="majesta-actions"><button type="button" class="majesta-main" onclick="getMajestaProvider('pingme')">↓ GET</button><button type="button" class="majesta-delete" onclick="deleteMajestaDisplay('pingme')">DELETE</button><span id="majestaStatus-pingme" class="majesta-inline-status">En attente</span></div>
     </article>
   </div>
   <div class="majesta-actions majesta-global-actions">
@@ -2712,53 +2722,67 @@ function setMajestaProviderStatus(provider,message){
 async function copyMajestaValue(elementId,successMessage){
   const el=document.getElementById(elementId);
   if(!el)return;
-  const value=String(el.textContent||'').trim();
+
+  let value=String(el.textContent||'').trim();
   if(!value||value==='—'||value==='—— —— ——')return;
+
+  // Copier le numéro américain sans l'indicatif +1.
+  if(elementId.startsWith('majestaPhone-')){
+    value=value.replace(/^\+1[\s().-]*/, '').trim();
+  }
+
   try{
     if(navigator.clipboard&&window.isSecureContext){
       await navigator.clipboard.writeText(value);
     }else{
       const field=document.createElement('textarea');
       field.value=value;
+      field.setAttribute('readonly','');
       field.style.position='fixed';
       field.style.opacity='0';
+      field.style.pointerEvents='none';
       document.body.appendChild(field);
+      field.focus();
       field.select();
       const copied=document.execCommand('copy');
       field.remove();
       if(!copied)throw new Error('Copie non autorisée');
     }
+
+    el.classList.add('copied');
+    if(el._copiedFeedbackTimer)clearTimeout(el._copiedFeedbackTimer);
+    el._copiedFeedbackTimer=setTimeout(()=>{
+      el.classList.remove('copied');
+      el._copiedFeedbackTimer=null;
+    },1400);
+
     const provider=elementId.replace(/^majesta(?:Phone|Code)-/,'');
-    setMajestaProviderStatus(provider,successMessage);
+    setMajestaProviderStatus(provider,'Copié');
+    toast('Copié');
   }catch(error){
-    setMajestaStatus('Copie impossible. Sélectionne le texte puis copie-le manuellement.','err');
+    const provider=elementId.replace(/^majesta(?:Phone|Code)-/,'');
+    setMajestaProviderStatus(provider,'Copie impossible');
+    setMajestaStatus('Copie impossible. Réessaie en cliquant sur le champ.','err');
   }
 }
-function clearMajestaSMS(provider){
-  if(!MAJESTA_PROVIDERS.includes(provider))return;
-
-  // Vide entièrement les trois champs visibles : numéro, SMS et code OTP.
-  const phone=document.getElementById('majestaPhone-'+provider);
-  const message=document.getElementById('majestaMessage-'+provider);
-  const code=document.getElementById('majestaCode-'+provider);
-
-  if(phone)phone.textContent='';
-  if(message)message.textContent='';
-  if(code)code.textContent='';
-
-  setMajestaProviderStatus(provider,'Champs vidés');
-}
-
 function renderMajestaProvider(provider,data){
   data=data||{};
   const phone=document.getElementById('majestaPhone-'+provider);
-  const message=document.getElementById('majestaMessage-'+provider);
   const code=document.getElementById('majestaCode-'+provider);
   if(phone)phone.textContent=data.phone||'—';
-  if(message)message.textContent=data.message||'En attente du SMS…';
   if(code)code.textContent=data.code||'—— —— ——';
   setMajestaProviderStatus(provider,data.code?'Code reçu':(data.phone?'Numéro reçu':'En attente'));
 }
+function deleteMajestaDisplay(provider){
+  if(!MAJESTA_PROVIDERS.includes(provider))return;
+  const phone=document.getElementById('majestaPhone-'+provider);
+  const code=document.getElementById('majestaCode-'+provider);
+  if(phone)phone.textContent='';
+  if(code)code.textContent='';
+  setMajestaProviderStatus(provider,'Affichage effacé');
+  toast('Numéro et code effacés');
+}
+
 async function getMajestaProvider(provider){
   if(!MAJESTA_PROVIDERS.includes(provider))return;
   setMajestaProviderStatus(provider,'Lecture…');
