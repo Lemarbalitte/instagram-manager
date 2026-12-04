@@ -1130,11 +1130,21 @@ function getWriteDevice(){
   return Number.isInteger(index)&&index>=0&&index<cloudSpaces.length?cloudSpaces[index]:null;
 }
 function getCloudKey(ask=false){
-  let key=localStorage.getItem(GOOGLE_KEY_STORE)||'';
-  if(!key&&ask){
-    key=prompt('Entre la même clé API que celle définie dans Apps Script (CLE_API). Ne la partage avec personne.','')||'';
-    if(key.trim()){
-      key=key.trim();
+  let key=String(localStorage.getItem(GOOGLE_KEY_STORE)||'').trim();
+
+  // Nettoie et mémorise la clé déjà enregistrée sur cet appareil.
+  if(key){
+    localStorage.setItem(GOOGLE_KEY_STORE,key);
+    return key;
+  }
+
+  if(ask){
+    const entered=prompt(
+      'Entre la même clé API que celle définie dans Apps Script (CLE_API). Ne la partage avec personne.',
+      ''
+    );
+    key=String(entered||'').trim();
+    if(key){
       localStorage.setItem(GOOGLE_KEY_STORE,key);
     }
   }
