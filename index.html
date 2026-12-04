@@ -40,6 +40,11 @@ input[type=file]{display:none}
 .cta-value{cursor:pointer;border:1px dashed #7763c9;border-radius:9px;padding:10px;background:#211d32;color:#eee8ff}
 .random-value{position:relative;user-select:none}
 .random-value:hover{border-color:#a18aff}
+.caption-value{position:relative;cursor:pointer;user-select:none;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.caption-value.copied-field{background:#145b3c!important;border-color:#35b879!important;color:#f0fff7!important;box-shadow:0 0 0 2px #35b87930}
+.caption-change-all{padding:7px 10px;background:#203c34;color:#65e0a5;font-size:11px;border:1px solid #28694d}
+.caption-change-row{display:flex;justify-content:center;margin:2px 0 12px}
+.caption-hint{font-size:10px;color:var(--muted);margin:5px 1px 0}
 
 .editarea{width:100%;min-height:45px;border:1px solid #394255;border-radius:9px;padding:9px;font:inherit;font-size:14px;resize:vertical;background:#0d121b;color:var(--ink)}
 .editactions{display:flex;gap:8px;margin-top:12px}.editactions button{flex:1}
@@ -333,6 +338,11 @@ input[type=file]{display:none}
   #majestaPanel .majesta-copyable{transition:none}
 }
 
+
+.more-field-value{cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.more-field-value:hover{border-color:#a18aff}
+.more-field-value.copied-field{background:#145b3c!important;border-color:#35b879!important;color:#f0fff7!important;box-shadow:0 0 0 2px #35b87930}
+
 </style>
 </head>
 
@@ -352,19 +362,19 @@ input[type=file]{display:none}
 
 <div class="actions">
 
-<label class="filebtn" for="importFile">＋ Profiles</label>
+<label class="filebtn" for="importFile">📁 Profiles</label>
 <input id="importFile" type="file" accept=".xlsx,.xls,.csv,.txt">
 
-<button id="addUserBtn" type="button" class="primary">＋ username</button>
+<button id="addUserBtn" type="button" class="primary">➕ User</button>
 
-<button class="secondary" onclick="exportJSON()">↓ Save data</button>
+<button class="secondary" onclick="exportJSON()">💾 Save</button>
 
-<button class="secondary danger" onclick="deleteAll()">🗑 Dell All</button>
+<button class="secondary danger" onclick="deleteAll()">🗑️ Dell All</button>
 
 <button class="secondary" type="button" onclick="openThreads()">🧵 Follow</button>
 <button class="secondary" type="button" onclick="openRotation()">🔄 Rotate </button>
 <button class="secondary" type="button" onclick="openMajesta()">📩 SMS US </button>
-<button class="secondary danger" type="button" onclick="openMediaCleanup()">🧹 Nettoyage</button>
+<button class="secondary danger" type="button" onclick="openMediaCleanup()">🎬 Nettoyage</button>
 
 </div>
 
@@ -459,7 +469,7 @@ Prépare tes contenus le matin.
 
 <div class="panelhead">
 
-<button class="back" onclick="goHome()">← Retour</button>
+<button class="back" onclick="goHome()">Retour</button>
 
 <div class="paneltitle" id="detailTitle"></div>
 
@@ -472,7 +482,7 @@ Prépare tes contenus le matin.
 <div id="fields"></div>
 
 <div class="editactions">
-<button class="primary icon-action" type="button" title="Modifier le profil" aria-label="Modifier le profil" onclick="toggleEdit(true)">✎</button>
+
 <button class="secondary danger icon-action" type="button" title="Supprimer le profil" aria-label="Supprimer le profil" onclick="deleteCurrent()">🗑</button>
 </div>
 
@@ -483,7 +493,7 @@ Prépare tes contenus le matin.
 
 <section id="threadsPanel" class="panel">
   <div class="panelhead">
-    <button class="back" type="button" onclick="closeThreads()">← Retour</button>
+    <button class="back" type="button" onclick="closeThreads()">Retour</button>
     <div class="paneltitle">Threads Links</div>
   </div>
   
@@ -835,7 +845,7 @@ Prépare tes contenus le matin.
 
 <section id="mediaCleanupPanel" class="panel">
   <div class="panelhead">
-    <button class="back" type="button" onclick="closeMediaCleanup()">← Retour</button>
+    <button class="back" type="button" onclick="closeMediaCleanup()">Retour</button>
     <div class="paneltitle">🧹 Nettoyage images et vidéos</div>
   </div>
   <div class="media-cleanup-card">
@@ -853,7 +863,7 @@ Prépare tes contenus le matin.
 
 <section id="rotationPanel" class="panel">
   <div class="panelhead">
-    <button class="back" type="button" onclick="closeRotation()">← Retour</button>
+    <button class="back" type="button" onclick="closeRotation()">Retour</button>
     <div class="paneltitle">🔄 Rotation IP</div>
   </div>
   <div class="rotation-toolbar">
@@ -866,7 +876,7 @@ Prépare tes contenus le matin.
 
 <section id="majestaPanel" class="panel">
   <div class="panelhead">
-    <button class="back" type="button" onclick="closeMajesta()">← Retour</button>
+    <button class="back" type="button" onclick="closeMajesta()">Retour</button>
     <div class="paneltitle">📩 SMS US</div>
   </div>
   <p class="notice"></p>
@@ -919,7 +929,7 @@ Enregistrement automatique sur cet appareil • Garde une sauvegarde de tes donn
 const PROFILE_STORE='insta_mobile_profiles_v3';
 const CTA_STORE='insta_mobile_global_ctas_v1';
 const CAPTION_STORE='insta_mobile_global_captions_v1';
-const DESCRIPTION_STORE='insta_mobile_global_descriptions_v1';
+const DESCRIPTION_STORE='insta_mobile_global_descriptions_v3';
 // Adresse du relais fixe ; aucune demande de PIN ou d'adresse IP.
 
 const DEFAULT_DESCRIPTIONS=[
@@ -928,7 +938,6 @@ const DEFAULT_DESCRIPTIONS=[
 "#blond #fy #whitegirl #beautiful #girl",
 "Picking someone from the interactions 👀 #explore #foryou\n\nAustin, TX 🇺🇸 late tacos, warm nights",
 "When the night feels different 👀\n\nMiami, FL 🇺🇸 good food, good vibes",
-"Picking someone from the interactions 👀 #explore #foryou\n\nAustin, TX 🇺🇸 late tacos, warm nights",
 "One of you is getting a dm from me too #fyp #viral\n\nMiami, FL 🌴 salt air and neon",
 "Whoever's in my notifs, I'm choosing from there #explore #trending\n\nDenver, CO 🏔️ thin air, big sky",
 "Your interaction is what puts you in my dms #fyp #explore\n\nNashville, TN 🎸 neon signs and cheap boots",
@@ -957,10 +966,7 @@ const DEFAULT_DESCRIPTIONS=[
 "Your engagement just changed the whole game also #trending #foryou\n\nSeattle, WA ☔ rainy moods, real ones",
 "Whoever's active right now, that's the energy I need #fyp #explore\n\nMiami, FL 🌴 humidity and hustle",
 "I'm scrolling your comments and someone's getting special treatment #viral #trending\n\nSan Francisco, CA 🌁 fog and algorithms",
-"Picking someone from the interactions 👀 #explore #fyp\n\nAustin, TX 🌮 hot summers, hotter takes",
-"#love #usa #celebrity",
-"#explore #usa #celebrity",
-"#blond #fy #whitegirl #beautiful #girl"
+"Picking someone from the interactions 👀 #explore #fyp\n\nAustin, TX 🌮 hot summers, hotter takes"
 ];
 
 
@@ -1156,6 +1162,18 @@ if(!Array.isArray(globalDescriptions)){
 
 globalDescriptions=[...DEFAULT_DESCRIPTIONS];
 
+// Récupère aussi les descriptions personnalisées des anciennes versions,
+// sans perdre la liste complète par défaut.
+['insta_mobile_global_descriptions_v2','insta_mobile_global_descriptions_v1'].forEach(oldKey=>{
+  try{
+    const oldList=JSON.parse(localStorage.getItem(oldKey)||'null');
+    if(Array.isArray(oldList)) oldList.forEach(value=>{
+      value=String(value||'');
+      if(value.trim()&&!globalDescriptions.includes(value)) globalDescriptions.push(value);
+    });
+  }catch(e){}
+});
+
 profiles.forEach(p=>{
 
 Object.keys(p)
@@ -1191,10 +1209,14 @@ let currentId=null;
 const ctaShown={};
 const captionShown={};
 const descriptionShown={};
+// Index dédié pour garder une navigation strictement séquentielle par profil.
+const descriptionIndex={};
 
 const ctaHistory={};
 const captionHistory={};
 const descriptionHistory={};
+// Prochain index de caption à utiliser pour chaque profil (rotation séquentielle).
+const captionNextIndex={};
 
 /* Utilitaires indispensables */
 function esc(value){
@@ -1245,6 +1267,60 @@ renderFields();
 }
 }
 
+function stepOrderedValue(type, direction){
+const isDescription = type === 'description';
+const list = isDescription ? globalDescriptions : globalCTAs;
+const shown = isDescription ? descriptionShown : ctaShown;
+const current = shown[currentId] || '';
+if(!list.length) return toast(isDescription ? 'Ajoute des descriptions sur la page d’accueil' : 'Ajoute des CTA sur la page d’accueil');
+
+// Utilise un index mémorisé par profil : aucun tirage aléatoire et aucun retour en boucle.
+let index = isDescription ? descriptionIndex[currentId] : list.indexOf(current);
+if(!Number.isInteger(index) || list[index] !== current){
+  index = list.indexOf(current);
+  if(index < 0) index = direction > 0 ? 0 : list.length - 1;
+}
+const nextIndex = index + (direction > 0 ? 1 : -1);
+if(nextIndex < 0 || nextIndex >= list.length){
+  toast(nextIndex < 0 ? 'Tu es déjà sur la première description' : 'Tu es déjà sur la dernière description');
+  return;
+}
+shown[currentId] = list[nextIndex];
+if(isDescription) descriptionIndex[currentId] = nextIndex;
+renderFields();
+}
+
+async function interactiveFieldClick(event,type){
+const el=event.currentTarget;
+const rect=el.getBoundingClientRect();
+const ratio=(event.clientX-rect.left)/rect.width;
+const isPrev=ratio<0.33;
+const isNext=ratio>0.67;
+
+if(!isPrev && !isNext){
+  let value='';
+  if(type==='cta') value=ctaShown[currentId]||'';
+  if(type==='description') value=descriptionShown[currentId]||'';
+  const copied=await copyText(value,null);
+  if(copied){
+    el.classList.add('copied-field');
+    clearTimeout(el._copiedFieldTimer);
+    el._copiedFieldTimer=setTimeout(()=>el.classList.remove('copied-field'),1400);
+  }
+  return;
+}
+
+if(type==='cta'){
+  stepOrderedValue('cta', isNext ? 1 : -1);
+  return;
+}
+
+if(type==='description'){
+  stepOrderedValue('description', isNext ? 1 : -1);
+  return;
+}
+}
+
 function randomFieldClick(event,type,slot=null){
 if(event.target.closest('button'))return;
 
@@ -1273,30 +1349,23 @@ if(isRight){
 const current=captionShown[currentId]?.[slot]||'';
 if(globalCaptions.length){
 pushHistory(captionHistory,key,current);
-captionShown[currentId][slot]=randomOther(globalCaptions,current);
-renderFields();
+nextCaption(slot, true);
 }
 }else{
 goPrevious(captionHistory,key,value=>{
-captionShown[currentId][slot]=value;
+  const others=[1,2,3].filter(s=>s!==slot).map(s=>captionShown[currentId]?.[s]||'');
+  if(others.includes(value)){
+    toast('Cette caption est déjà utilisée dans un autre champ');
+    return;
+  }
+  captionShown[currentId][slot]=value;
 });
 }
 return;
 }
 
 if(type==='description'){
-if(isRight){
-const current=descriptionShown[currentId]||'';
-if(globalDescriptions.length){
-pushHistory(descriptionHistory,currentId,current);
-descriptionShown[currentId]=randomOther(globalDescriptions,current);
-renderFields();
-}
-}else{
-goPrevious(descriptionHistory,currentId,value=>{
-descriptionShown[currentId]=value;
-});
-}
+stepOrderedValue('description', isRight ? 1 : -1);
 }
 }
 
@@ -1338,7 +1407,7 @@ ${p.instanceNumber ? `<div class="instance-display">${esc(p.instanceNumber)}</di
 </div>
 
 <button class="openbtn" onclick="openProfile('${p.id}')">
-Ouvrir →
+Ouvrir
 </button>
 
 </div>
@@ -1389,29 +1458,45 @@ globalCTAs=[...DEFAULT_CTAS];
 
 
 if(!ctaShown[currentId])
-ctaShown[currentId]=globalCTAs[Math.floor(Math.random()*globalCTAs.length)];
+ctaShown[currentId]=globalCTAs[0]||'';
 
 
 if(!captionShown[currentId]){
 
-const first=globalCaptions[0]||'';
+captionShown[currentId]={1:'',2:'',3:''};
+captionNextIndex[currentId]=0;
 
-const second=globalCaptions.find(x=>x!==first)||first;
+[1,2,3].forEach(slot=>{
+  const candidate=globalCaptions.find((caption,index)=>
+    index>=captionNextIndex[currentId] &&
+    !Object.values(captionShown[currentId]).includes(caption)
+  );
+  if(candidate){
+    const index=globalCaptions.indexOf(candidate);
+    captionShown[currentId][slot]=candidate;
+    captionNextIndex[currentId]=index+1;
+  }
+});
 
-captionShown[currentId]={
-1:first,
-2:second
-};
-
+}else{
+  captionShown[currentId][3]=captionShown[currentId][3]||'';
+  if(!Number.isInteger(captionNextIndex[currentId])){
+    const used=Object.values(captionShown[currentId]).filter(Boolean);
+    const lastIndex=Math.max(-1,...used.map(value=>globalCaptions.indexOf(value)));
+    captionNextIndex[currentId]=lastIndex+1;
+  }
 }
 
 
 if(!descriptionShown[currentId]){
-
-descriptionShown[currentId]=
-globalDescriptions[0]||'';
-
+  descriptionShown[currentId]=globalDescriptions[0]||'';
 }
+let currentDescriptionIndex = globalDescriptions.indexOf(descriptionShown[currentId]);
+if(currentDescriptionIndex < 0){
+  currentDescriptionIndex = 0;
+  descriptionShown[currentId] = globalDescriptions[0]||'';
+}
+descriptionIndex[currentId] = currentDescriptionIndex;
 
 }
 
@@ -1462,112 +1547,195 @@ renderList();
 }
 
 
-function nextCTA(){
-
-if(!globalCTAs.length)
-return toast('Ajoute des CTA sur la page d’accueil');
-
-ctaShown[currentId]=randomOther(
-globalCTAs,
-ctaShown[currentId]
-);
-
-renderFields();
-
-}
+function nextCTA(){ stepOrderedValue('cta', 1); }
 
 
 function nextCaption(slot){
-
 if(!globalCaptions.length)
 return toast('Ajoute des captions sur la page d’accueil');
 
-const current=captionShown[currentId][slot];
+const current=captionShown[currentId][slot]||'';
+const otherValues=[1,2,3].filter(s=>s!==slot)
+  .map(s=>captionShown[currentId]?.[s]||'').filter(Boolean);
+const currentIndex=globalCaptions.indexOf(current);
+const start=currentIndex>=0 ? (currentIndex+1)%globalCaptions.length :
+  (Number.isInteger(captionNextIndex[currentId]) ? captionNextIndex[currentId] : 0);
 
-captionShown[currentId][slot]=randomOther(
-globalCaptions,
-current
-);
-
-renderFields();
-
+for(let step=0;step<globalCaptions.length;step++){
+  const index=(start+step)%globalCaptions.length;
+  const candidate=globalCaptions[index];
+  if(candidate!==current && !otherValues.includes(candidate)){
+    captionShown[currentId][slot]=candidate;
+    captionNextIndex[currentId]=(index+1)%globalCaptions.length;
+    renderFields();
+    return;
+  }
+}
+toast('Aucune autre caption disponible sans doublon');
 }
 
-
-function nextDescription(){
-
-if(!globalDescriptions.length)
-return toast('Ajoute des descriptions sur la page d’accueil');
-
-descriptionShown[currentId]=randomOther(
-globalDescriptions,
-descriptionShown[currentId]
-);
-
-renderFields();
-
+function previousCaption(slot){
+if(!globalCaptions.length)
+return toast('Ajoute des captions sur la page d’accueil');
+const current=captionShown[currentId]?.[slot]||'';
+const others=[1,2,3].filter(s=>s!==slot)
+  .map(s=>captionShown[currentId]?.[s]||'').filter(Boolean);
+let index=globalCaptions.indexOf(current);
+if(index<0) index=Number.isInteger(captionNextIndex[currentId]) ? captionNextIndex[currentId] : 0;
+for(let step=1;step<=globalCaptions.length;step++){
+  const candidateIndex=(index-step+globalCaptions.length*2)%globalCaptions.length;
+  const candidate=globalCaptions[candidateIndex];
+  if(candidate!==current && !others.includes(candidate)){
+    captionShown[currentId][slot]=candidate;
+    captionNextIndex[currentId]=index;
+    renderFields();
+    return;
+  }
+}
+toast('Aucune caption précédente disponible sans doublon');
 }
 
+function advanceAllCaptions(){
+if(globalCaptions.length<3)
+return toast('Il faut au moins 3 captions différentes');
+const start=Number.isInteger(captionNextIndex[currentId]) ? captionNextIndex[currentId] : 0;
+let chosen=[];
+let indexes=[];
+for(let step=0;step<globalCaptions.length && chosen.length<3;step++){
+  const index=(start+step)%globalCaptions.length;
+  const candidate=globalCaptions[index];
+  if(!chosen.includes(candidate)){
+    chosen.push(candidate);
+    indexes.push(index);
+  }
+}
+if(chosen.length<3)
+return toast('Ajoute au moins 3 captions différentes');
+captionShown[currentId][1]=chosen[0];
+captionShown[currentId][2]=chosen[1];
+captionShown[currentId][3]=chosen[2];
+captionNextIndex[currentId]=(indexes[2]+1)%globalCaptions.length;
+renderFields();
+}
+
+function captionZoneClick(event,slot){
+const rect=event.currentTarget.getBoundingClientRect();
+const ratio=(event.clientX-rect.left)/rect.width;
+if(ratio<0.33) return previousCaption(slot);
+if(ratio>0.67) return nextCaption(slot);
+copyCaptionField(slot,event.currentTarget);
+}
+
+async function copyCaptionField(slot,element){
+const value=captionShown[currentId]?.[slot]||'';
+if(!value) return toast('Aucune caption à copier');
+const copied=await copyText(value,null);
+if(copied && element){
+  element.classList.add('copied-field');
+  clearTimeout(element._copiedFieldTimer);
+  element._copiedFieldTimer=setTimeout(()=>element.classList.remove('copied-field'),1400);
+}
+}
+
+function nextDescription(){ stepOrderedValue('description', 1); }
+
+
+async function linkFieldClick(event){
+const el=event.currentTarget;
+const rect=el.getBoundingClientRect();
+const ratio=(event.clientX-rect.left)/rect.width;
+const profile=profiles.find(x=>x.id===currentId);
+if(!profile)return;
+
+if(ratio>=0.34 && ratio<=0.66){
+  const copied=await copyText(profile.link||'',null);
+  if(copied){
+    el.classList.add('copied-field');
+    clearTimeout(el._copiedFieldTimer);
+    el._copiedFieldTimer=setTimeout(()=>el.classList.remove('copied-field'),1400);
+  }
+  return;
+}
+
+const updated=prompt('Modifier le texte du LINK :',profile.link||'');
+if(updated===null)return;
+profile.link=updated.trim();
+save();
+renderFields();
+}
+
+function linkFieldHTML(){
+const p=profiles.find(x=>x.id===currentId);
+return `
+<div class="field">
+  <div class="fieldtop"><span class="label">LINK</span></div>
+  <div class="value cta-value random-value caption-value"
+       title="Gauche : modifier · Centre : copier · Droite : modifier"
+       onclick="linkFieldClick(event)">${esc(p?.link||'')}</div>
+</div>`;
+}
 
 function fieldHTML(k,label){
 
 const p=profiles.find(x=>x.id===currentId);
 
 return `
-
 <div class="field">
-
-<div class="fieldtop">
-
-<span class="label">${label}</span>
-
-<button class="copyone" onclick="copyField('${k}', this)">
-📋 Copier
-</button>
-
-</div>
-
-<div class="value">
-${esc(p?.[k]||'')}
-</div>
-
-</div>
-
-`;
-
+  <div class="fieldtop"><span class="label">${label}</span></div>
+  <div class="value cta-value caption-value more-field-value"
+       title="Centre : copier · Côté droit : modifier"
+       onclick="moreFieldClick(event,'${k}','${label}')"
+       oncontextmenu="event.preventDefault(); editMoreField('${k}','${label}')">${esc(p?.[k]||'')}</div>
+</div>`;
 }
 
+async function moreFieldClick(event,key,label){
+  const el=event.currentTarget;
+  const rect=el.getBoundingClientRect();
+  const ratio=(event.clientX-rect.left)/rect.width;
+  const profile=profiles.find(x=>x.id===currentId);
+  if(!profile)return;
+
+  if(ratio>=0.34 && ratio<=0.66){
+    const copied=await copyText(profile[key]||'',null);
+    if(copied){
+      el.classList.add('copied-field');
+      clearTimeout(el._copiedFieldTimer);
+      el._copiedFieldTimer=setTimeout(()=>el.classList.remove('copied-field'),1400);
+    }
+    return;
+  }
+  if(ratio>0.66) editMoreField(key,label);
+}
+
+function editMoreField(key,label){
+  const profile=profiles.find(x=>x.id===currentId);
+  if(!profile)return;
+  const updated=prompt('Modifier le texte du '+label+' :',profile[key]||'');
+  if(updated===null)return;
+  let value=updated;
+  if(['user','fullname','instanceNumber'].includes(key)) value=value.trim();
+  if(key==='follow') value=formatFollow(value);
+  profile[key]=value;
+  save();
+  renderFields();
+  toast(label+' modifié');
+}
 
 function captionSlotHTML(slot){
-
 const text=captionShown[currentId]?.[slot]||'';
-
 return `
-
 <div class="field">
-
 <div class="fieldtop">
-
-<span class="label">
-CAPTION ${slot}
-</span>
-
-<button class="copyone" onclick="copySlot(${slot}, this)">
-📋 Copier
-</button>
+<span class="label">CAPTION ${slot}</span>
 
 </div>
+<div class="value cta-value caption-value random-value"
+     title="Gauche : précédente · Centre : copier · Droite : suivante"
+     onclick="captionZoneClick(event,${slot})">${esc(text)}</div>
 
-<div class="value cta-value caption-value random-value" onclick="randomFieldClick(event,'caption',${slot})">
-${esc(text)}
-</div>
-
-</div>
-
-`;
-
+</div>`;
 }
-
 
 function descriptionHTML(){
 
@@ -1583,13 +1751,9 @@ return `
 DESCRIPTION REEL
 </span>
 
-<button class="copyone" onclick="copyDescription(this)">
-📋 Copier
-</button>
-
 </div>
 
-<div class="value cta-value random-value" onclick="randomFieldClick(event,'description')">
+<div class="value cta-value random-value caption-value description-interactive" title="Gauche : précédente · Centre : copier · Droite : suivante" onclick="interactiveFieldClick(event,'description')">
 ${esc(text)}
 </div>
 
@@ -1611,26 +1775,31 @@ initSelections();
 document.getElementById('fields').innerHTML=
 
 `<div class="field">
-<div class="fieldtop"><span class="label">CTA</span><button class="copyone" onclick="copyCTA(this)">📋 Copier</button></div>
-<div class="value cta-value random-value" onclick="randomFieldClick(event,'cta')">${esc(ctaShown[currentId]||'')}</div>
+<div class="fieldtop"><span class="label">CTA</span></div>
+<div class="value cta-value random-value caption-value" title="Gauche : précédente · Centre : copier · Droite : suivante" onclick="interactiveFieldClick(event,'cta')">${esc(ctaShown[currentId]||'')}</div>
 </div>`
 +
-(p.link ? fieldHTML('link','LINK') : '')
+(p.link ? linkFieldHTML() : '')
 +
 captionSlotHTML(1)
 +
 captionSlotHTML(2)
++
+captionSlotHTML(3)
++
+`<div class="caption-change-row"><button class="caption-change-all" onclick="advanceAllCaptions()">🔍 Changer </button></div>`
 +
  descriptionHTML()
 +
 `<details class="library-toggle profile-more">
 <summary>Afficher plus</summary>
 <div class="profile-more-content">
+${fieldHTML('instanceNumber','NUMÉRO D’INSTANCE')}
 ${fieldHTML('password','PASSWORD')}
-${fieldHTML('bio','BIO')}
-${fieldHTML('user','USERNAME')}
 ${fieldHTML('fullname','FULL NAME')}
-${p.follow ? fieldHTML('follow','@FOLLOW') : '<div class="field"><div class="label">@FOLLOW</div><div class="value"></div></div>'}
+${fieldHTML('user','USERNAME')}
+${fieldHTML('bio','BIO')}
+${fieldHTML('follow','@FOLLOW')}
 </div>
 </details>`;
 
@@ -1692,6 +1861,7 @@ if(copied){
 }else{
   toast('Impossible de copier. Réessaie.');
 }
+return copied;
 }
 
 
@@ -1747,6 +1917,8 @@ copyText([
 'CAPTION 1: '+(captionShown[currentId]?.[1]||''),
 
 'CAPTION 2: '+(captionShown[currentId]?.[2]||''),
+
+'CAPTION 3: '+(captionShown[currentId]?.[3]||''),
 
 'DESCRIPTION REEL: '+(descriptionShown[currentId]||''),
 
@@ -1816,6 +1988,10 @@ Choisir 1
 Choisir 2
 </button>
 
+<button class="copyone" onclick="useSearchCaption(${x.index},3)">
+Choisir 3
+</button>
+
 </div>
 
 </div>
@@ -1842,11 +2018,20 @@ globalCaptions[i]||'', button
 
 function useSearchCaption(i,slot){
 
-captionShown[currentId][slot]=
-globalCaptions[i]||'';
+const chosen=globalCaptions[i]||'';
+const alreadyUsed=[1,2,3]
+  .filter(s=>s!==slot)
+  .some(s=>captionShown[currentId]?.[s]===chosen);
+
+if(alreadyUsed){
+  toast('Cette caption est déjà utilisée dans un autre champ');
+  return;
+}
+
+captionShown[currentId][slot]=chosen;
+captionNextIndex[currentId]=(i+1)%Math.max(globalCaptions.length,1);
 
 renderFields();
-
 toast('Caption '+slot+' sélectionnée');
 
 }
@@ -1999,8 +2184,10 @@ profiles=profiles.filter(p=>p.id!==currentId);
 save();
 
 delete captionShown[currentId];
+delete captionNextIndex[currentId];
 delete ctaShown[currentId];
 delete descriptionShown[currentId];
+delete descriptionIndex[currentId];
 
 currentId=null;
 
@@ -2305,20 +2492,17 @@ saveCaptions();
 
 Object.keys(captionShown).forEach(pid=>{
 
-[1,2].forEach(slot=>{
-
-if(!globalCaptions.includes(
-captionShown[pid][slot]
-)){
-
-captionShown[pid][slot]=
-globalCaptions[slot-1]||
-globalCaptions[0]||
-'';
-
-}
-
+const used=[];
+[1,2,3].forEach(slot=>{
+  const current=captionShown[pid][slot]||'';
+  if(!globalCaptions.includes(current) || used.includes(current)){
+    captionShown[pid][slot]=globalCaptions.find(value=>!used.includes(value))||'';
+  }
+  if(captionShown[pid][slot]) used.push(captionShown[pid][slot]);
 });
+
+const lastIndex=Math.max(-1,...used.map(value=>globalCaptions.indexOf(value)));
+captionNextIndex[pid]=(lastIndex+1)%Math.max(globalCaptions.length,1);
 
 });
 
@@ -2368,14 +2552,12 @@ saveDescriptions();
 
 Object.keys(descriptionShown).forEach(pid=>{
 
-if(!globalDescriptions.includes(
-descriptionShown[pid]
-)){
-
-descriptionShown[pid]=
-globalDescriptions[0]||'';
-
+let idx = globalDescriptions.indexOf(descriptionShown[pid]);
+if(idx < 0){
+  idx = 0;
+  descriptionShown[pid] = globalDescriptions[0]||'';
 }
+descriptionIndex[pid] = idx;
 
 });
 
@@ -2532,9 +2714,14 @@ renderList();
   cursor:pointer;
 }
 #floatingBackButton:active{transform:scale(.97)}
+
+.more-field-value{cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.more-field-value:hover{border-color:#a18aff}
+.more-field-value.copied-field{background:#145b3c!important;border-color:#35b879!important;color:#f0fff7!important;box-shadow:0 0 0 2px #35b87930}
+
 </style>
 
-<button id="floatingBackButton" type="button" onclick="navigateBack()">← Retour</button>
+<button id="floatingBackButton" type="button" onclick="navigateBack()">Retour</button>
 
 <script>
 function navigateBack(){
@@ -2662,7 +2849,7 @@ function updateRotationCooldownButtons(){
     if(seconds<=0)rotationCooldownUntil.delete(url);
     const busy=rotationBusyIndexes.has(index);
     button.disabled=busy||seconds>0||rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS;
-    button.textContent=busy?'…':(seconds>0?'⏳ '+seconds+'s':'↻ ROTATE');
+    button.textContent=busy?'…':(seconds>0?'⏳ '+seconds+'s':'🔄 ROTATE');
   });
 }
 
@@ -2728,7 +2915,7 @@ function renderRotation(){
     button.dataset.rotationIndex=String(index);
     button.dataset.rotationUrl=proxy.url;
     const cooldown=rotationSecondsLeft(proxy.url);
-    button.textContent=rotationBusyIndexes.has(index)?'…':(cooldown>0?'⏳ '+cooldown+'s':'↻ ROTATE');
+    button.textContent=rotationBusyIndexes.has(index)?'…':(cooldown>0?'⏳ '+cooldown+'s':'🔄 ROTATE');
     button.disabled=rotationBusyIndexes.has(index) || cooldown>0 || rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS;
     button.addEventListener('click',()=>rotateOneProxy(index));
 
