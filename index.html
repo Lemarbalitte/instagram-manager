@@ -1106,8 +1106,8 @@ const DEFAULT_CTAS=[
 
 
 // ===== GOOGLE SHEETS : synchronisation des profils et des bibliothèques =====
-const GOOGLE_SHEETS_URL='https://script.google.com/macros/s/AKfycby-WtF9xT52AB8x--XVgfk_0-FxRGQ95_DROX2STImm--QK-ll6hFdvcRNf04abIcY/exec';
-const GOOGLE_KEY_STORE='instagram_google_sheets_key_v1';
+const GOOGLE_SHEETS_URL='https://script.google.com/macros/s/AKfycbxrH7z4Mec7swV-iWqAFp-gWPe3D8O8KxzIpq0Fss4Zxb1u-Ue8TZmv5p_Nuv5I1TE/exec';
+const GOOGLE_KEY_STORE='instagram_google_sheets_key_v3';
 const DEVICE_STORE='instagram_device_space_v1';
 const DEFAULT_DEVICE_SPACES=['LDPlayer','iPhone X 64 Go','iPhone X 256 Go','Android'];
 let cloudSpaces=(()=>{try{const a=JSON.parse(localStorage.getItem('instagram_device_spaces_v1')||'null');return Array.isArray(a)&&a.length?a:DEFAULT_DEVICE_SPACES.slice();}catch(e){return DEFAULT_DEVICE_SPACES.slice();}})();
