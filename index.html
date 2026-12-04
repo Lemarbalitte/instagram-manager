@@ -993,62 +993,6 @@ const DEFAULT_DESCRIPTIONS=[
 
 
 
-const DEFAULT_CAPTIONS=[
-  "Congrats \nYou just found a girl who send pics \nafter you say hi",
-  "Acc so small that if you send me this post i'll definitely send you something🙃",
-  "18y \nsingle\nwants kids\nsend me this post if i'm your type ❤️❤️",
-  "I'm not famous\nbut if you\nsend this \nreel to me\nI will\nfollow back 😋🌸",
-  "I need a male bestie!\nNo age limit \nI can send you picss",
-  "acc so small that if you send me this reel while playing GTA 6\ni’ll definitely send you something 😉\n(try me)",
-  "be honest :\nHow many drinks would it take you\nto forget I’m just a small account\nand treat me like your Lucia\n(READ every 4th word)",
-  "careful how u interact with this reel cause im a small account so ill stalk u",
-  "account so small that if you send ❤️ me this post i will definitely send you a voice note (try me)🩷",
-  "Acc so small that if u send me this post I'll definively send you something 😄",
-  "my account is so tiny that if you \ndm me this reel i wear i'll send \nsomething back 😄",
-  "I'm 18, accept me as I am ?🥺",
-  "\"2OO7 is too youn*g\"",
-  "so small i see every single send n i WILL dm u",
-  "I'm so single I literally text everyone who follows me.. I get excited thinking we might be friends. Send me this post and I'll",
-  "Sleeper build 👀",
-  "Congrats.\nYou just found a girl who sends a pic once you're followed\n(Try me)",
-  "Single\nDon't want your money\nWant kids\nLeave a ❤️\nif I'm your type",
-  "What I really want:\n\ndoor (without oor)\njune (without jun)\nbook (without ook)\nyatch (without atch)\ndream (without drea)\n\nread it bottom to top",
-  "Say hi if Im your type 🤍",
-  "Hey, I'm so scared yo send you a message can I ? 🥺",
-  "I'm sooo single.. I literally text ANYONE that send me this reel and follows me 😭",
-  "3 things I want from a man\n(Read backwards)\n\n1. yalp lana ekil\n2. xes gnirud kcen ym ssik\n3. tggod si noitisop etiruovaf",
-  "Congrats! You just found a girl who sends picx after you send to her this reel (try me)🩷",
-  "\"darling I'm old enough to be your dad\"",
-  "POV: you’re playing GTA 6\nI slide in your DMs like Lucia\nand ask if you want to do the next mission… in real life\n(send this if you’d say yes)",
-  "If I invited you to my place to play GTA 6,\nwould you come?\nAnd what would you rather do after the first mission…\n(send this and I’ll tell you my answer)",
-  "acc so small that if you send me this reel while playing GTA 6\ni’ll definitely send you something 😉\n(try me)",
-  "I’m so single I literally text everyone who follows me after GTA 6 dropped..\nI get excited thinking we might be partners in crime\nSend me this post and I’ll",
-  "if u have a crush on me js go for it, u have no competition at all",
-  "2OO8\nSingle 😇",
-  "if you follow me from this reel 🥰\nand send me this reel as DM 🤭\nI will send you a special voice note 🙈",
-  "acc so small that liking my reels might get you something special in dms",
-  "If it doesn't slip out when he\nleans\nto kiss me so he can talk to me\nhowever he wants idc\n(Read every 4th word)",
-  "I want a male bestie !\nNo age limit I can send u picss",
-  "POV: you asked for my ID and see ‘2008’\nthen I say “want to be my Jason?” 👀\nDrop a ❤️ if you’re down",
-  "18 :heart: single no boyfriend\nwant kids\nLeave a :heart: If I'm your type",
-  "Ain't scared of a dig bick",
-  "Smart men only I'm (28+3)-13\n.\nHow old I am ?",
-  "Missionary cause Im pretty,\nbashots cause my :cake: fat\n.\nNow change R with S",
-  "tap twice to see the bald :cat:",
-  "Amazing cook,\nlegs for days,\ntheep droat Queen\n.\nNow read every third word",
-  "Hiring a boyfriend:\n- must be older then 30\n- must like my scar (cause I hate it)\n- needs to be then me(I'm 5'4)\n🐱 eater (most important)",
-  "karma is real! You will pull a baddie girl\nthis month if you share this",
-  "If u send me this post I'll message u back 💕",
-  "POV: you asked for my ID and see '2OO8' ..",
-  "When i was 14, a boy in my class typed 55378008 on calculator, turned it upside down and said, that’s you..",
-  "Hey, I'm so scared yo send you a message can I ? 🥺",
-  "2OO8\ni can't be pregnant\nno boyfriend\nyay or nay?❤️",
-  "If you're 40-65 and not scared to date an 18yo then say \"hi\" in the comments and follow me :)",
-  "my acc so tiny I'll literally respond to anyone who send me this post ❤️",
-  "Send me this post and i'll dm you <33",
-  "Seding pics to anyone that \nsend me this reel"
-];
-
 const DEFAULT_CTAS=[
 "oops 🤭",
 "it's here <3",
@@ -1383,31 +1327,18 @@ globalCaptions=null;
 
 
 if(!Array.isArray(globalCaptions)){
-
-globalCaptions=[...DEFAULT_CAPTIONS];
-
+// Les captions ne sont plus embarquées dans le HTML : Google Sheets est la bibliothèque de référence.
+// On conserve uniquement les anciennes captions personnalisées déjà présentes dans les profils locaux.
+globalCaptions=[];
 profiles.forEach(p=>{
-
-Object.keys(p)
-.filter(k=>/^caption\d+$/i.test(k))
-.sort((a,b)=>Number(a.replace(/\D/g,''))-Number(b.replace(/\D/g,'')))
-.forEach(k=>{
-
-const value=String(p[k]||'');
-
-if(value.trim()&&!globalCaptions.includes(value))
-globalCaptions.push(value);
-
+  Object.keys(p)
+    .filter(k=>/^caption\d+$/i.test(k))
+    .sort((a,b)=>Number(a.replace(/\D/g,''))-Number(b.replace(/\D/g,'')))
+    .forEach(k=>{
+      const value=String(p[k]||'');
+      if(value.trim()&&!globalCaptions.includes(value))globalCaptions.push(value);
+    });
 });
-
-});
-
-localStorage.setItem(CAPTION_STORE,JSON.stringify(globalCaptions));
-
-}
-
-if(Array.isArray(globalCaptions)&&!globalCaptions.length){
-globalCaptions=[...DEFAULT_CAPTIONS];
 localStorage.setItem(CAPTION_STORE,JSON.stringify(globalCaptions));
 }
 
