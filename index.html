@@ -343,6 +343,15 @@ input[type=file]{display:none}
 .more-field-value:hover{border-color:#a18aff}
 .more-field-value.copied-field{background:#145b3c!important;border-color:#35b879!important;color:#f0fff7!important;box-shadow:0 0 0 2px #35b87930}
 
+
+/* ===== GOOGLE SHEETS SYNC ===== */
+.cloud-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#111722;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 13px}
+.cloud-toolbar label{font-size:11px;color:var(--muted);font-weight:800}
+.cloud-toolbar select{flex:1;min-width:190px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#0d121b;color:var(--ink);font:inherit}
+.cloud-toolbar button{min-height:42px;padding:10px 14px}
+.cloud-status{flex-basis:100%;font-size:11px;color:var(--muted);line-height:1.45}
+.cloud-status.ok{color:#7ee0b7}.cloud-status.err{color:#ffadb7}
+
 </style>
 </head>
 
@@ -376,6 +385,19 @@ input[type=file]{display:none}
 <button class="secondary" type="button" onclick="openMajesta()">📩 SMS US </button>
 <button class="secondary danger" type="button" onclick="openMediaCleanup()">🎬 Nettoyage</button>
 
+</div>
+
+<div class="cloud-toolbar">
+  <label for="deviceSpace">ESPACE</label>
+  <select id="deviceSpace" onchange="changeDeviceSpace(this.value)">
+    <option value="ALL">PC / Tous les espaces</option>
+    <option value="LDPlayer">LDPlayer</option>
+    <option value="iPhone X 64 Go">iPhone X 64 Go</option>
+    <option value="iPhone X 256 Go">iPhone X 256 Go</option>
+  </select>
+  <button type="button" class="secondary" onclick="syncNow(true)">☁ Synchroniser</button>
+  <button type="button" class="secondary" onclick="manageDeviceSpaces()">⚙ Gérer les espaces</button>
+  <div id="cloudStatus" class="cloud-status">Données locales prêtes. Clique sur Synchroniser pour connecter Google Sheets.</div>
 </div>
 
 <section class="panel show" id="usersSection" style="margin-top:4px">
@@ -914,7 +936,7 @@ Prépare tes contenus le matin.
 </section>
 
 <div class="footer">
-Enregistrement automatique sur cet appareil • Garde une sauvegarde de tes données
+Enregistrement local + synchronisation Google Sheets lorsque la connexion est activée
 </div>
 
 </main>
@@ -1082,6 +1104,247 @@ const DEFAULT_CTAS=[
 "secret spot 🤭"
 ];
 
+
+// ===== GOOGLE SHEETS : synchronisation des profils et des bibliothèques =====
+const GOOGLE_SHEETS_URL='https://script.google.com/macros/s/AKfycby-WtF9xT52AB8x--XVgfk_0-FxRGQ95_DROX2STImm--QK-ll6hFdvcRNf04abIcY/exec';
+const GOOGLE_KEY_STORE='instagram_google_sheets_key_v1';
+const DEVICE_STORE='instagram_device_space_v1';
+const DEFAULT_DEVICE_SPACES=['LDPlayer','iPhone X 64 Go','iPhone X 256 Go','Android'];
+let cloudSpaces=(()=>{try{const a=JSON.parse(localStorage.getItem('instagram_device_spaces_v1')||'null');return Array.isArray(a)&&a.length?a:DEFAULT_DEVICE_SPACES.slice();}catch(e){return DEFAULT_DEVICE_SPACES.slice();}})();
+let selectedDevice=localStorage.getItem(DEVICE_STORE)||'ALL';
+let importTargetDevice=null;
+let cloudSyncBusy=false;
+let cloudSaveTimer=null;
+
+// Met à jour le message de synchronisation affiché dans l'interface.
+function cloudStatus(message,state=''){
+  const element=document.getElementById('cloudStatus');
+  if(!element)return;
+  element.textContent=message;
+  element.className='cloud-status'+(state?' '+state:'');
+}
+
+function refreshDeviceSelector(){
+  const select=document.getElementById('deviceSpace');
+  if(!select)return;
+  const current=selectedDevice;
+  select.innerHTML='<option value="ALL">PC / Tous les espaces</option>'+cloudSpaces.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
+  select.value=(current==='ALL'||cloudSpaces.includes(current))?current:'ALL';
+  if(select.value!==current){selectedDevice='ALL';localStorage.setItem(DEVICE_STORE,'ALL');}
+}
+async function saveDeviceSpacesToCloud(){
+  localStorage.setItem('instagram_device_spaces_v1',JSON.stringify(cloudSpaces));
+  refreshDeviceSelector();
+  if(getCloudKey(false)) await cloudPost('saveSpaces',cloudSpaces);
+}
+async function manageDeviceSpaces(){
+  const action=prompt('Gestion des espaces :\\n1 = Ajouter un espace\\n2 = Renommer un espace\\n3 = Supprimer un espace\\n4 = Annuler','1');
+  if(!action||action==='4')return;
+  if(action==='1'){
+    const name=(prompt('Nom du nouvel espace (ex. Android) :')||'').trim();
+    if(!name)return;
+    if(cloudSpaces.some(x=>x.toLowerCase()===name.toLowerCase())){alert('Cet espace existe déjà.');return;}
+    cloudSpaces.push(name);
+    await saveDeviceSpacesToCloud();
+    toast('Espace ajouté');
+  }else if(action==='2'){
+    const oldName=prompt('Nom actuel à renommer :\\n'+cloudSpaces.join('\\n'));
+    if(!oldName||!cloudSpaces.includes(oldName))return;
+    const newName=(prompt('Nouveau nom :',oldName)||'').trim();
+    if(!newName||newName===oldName)return;
+    if(cloudSpaces.some(x=>x.toLowerCase()===newName.toLowerCase())){alert('Ce nom existe déjà.');return;}
+    if(getCloudKey(false)) await cloudPost('renameSpace',{ancien:oldName,nouveau:newName});
+    profiles.forEach(p=>{if(p.device===oldName)p.device=newName;});
+    cloudSpaces=cloudSpaces.map(x=>x===oldName?newName:x);
+    save();
+    localStorage.setItem('instagram_device_spaces_v1',JSON.stringify(cloudSpaces));
+    refreshDeviceSelector();
+    toast('Espace renommé');
+  }else if(action==='3'){
+    const name=prompt('Nom de l’espace à supprimer :\\n'+cloudSpaces.join('\\n'));
+    if(!name||!cloudSpaces.includes(name))return;
+    if(profiles.some(p=>p.device===name)){alert('Cet espace contient encore des comptes. Déplace ou supprime ces comptes avant de supprimer l’espace.');return;}
+    if(!confirm('Supprimer l’espace « '+name+' » ?'))return;
+    cloudSpaces=cloudSpaces.filter(x=>x!==name);
+    if(selectedDevice===name)changeDeviceSpace('ALL');
+    await saveDeviceSpacesToCloud();
+    toast('Espace supprimé');
+  }
+  refreshDeviceSelector();
+}
+function changeDeviceSpace(value){
+  selectedDevice=value;
+  localStorage.setItem(DEVICE_STORE,value);
+  renderList();
+  if(localStorage.getItem(GOOGLE_KEY_STORE)) syncNow(false);
+}
+function getWriteDevice(){
+  if(selectedDevice!=='ALL')return selectedDevice;
+  const choices=cloudSpaces.map((name,i)=>(i+1)+' = '+name).join('\\n');
+  const answer=prompt('Dans quel espace enregistrer ce nouveau profil ?\\n'+choices,'1');
+  const index=Number(String(answer||'').trim())-1;
+  return Number.isInteger(index)&&index>=0&&index<cloudSpaces.length?cloudSpaces[index]:null;
+}
+function getCloudKey(ask=false){
+  let key=localStorage.getItem(GOOGLE_KEY_STORE)||'';
+  if(!key&&ask){
+    key=prompt('Entre la même clé API que celle définie dans Apps Script (CLE_API). Ne la partage avec personne.','')||'';
+    if(key.trim()){
+      key=key.trim();
+      localStorage.setItem(GOOGLE_KEY_STORE,key);
+    }
+  }
+  return key;
+}
+async function cloudGet(){
+  const key=getCloudKey(true);
+  if(!key)throw new Error('Clé API non renseignée.');
+  const url=GOOGLE_SHEETS_URL+'?key='+encodeURIComponent(key)+'&t='+Date.now();
+  const response=await fetch(url,{method:'GET',cache:'no-store'});
+  if(!response.ok)throw new Error('Lecture Google Sheets : HTTP '+response.status);
+  const data=await response.json();
+  if(!data.success)throw new Error(data.error||'Erreur Apps Script.');
+  return data;
+}
+async function cloudPost(action,compteOrId){
+  const key=getCloudKey(false);
+  if(!key)return false;
+  let payload;
+  if(action==='save') payload={action:'save',key,compte:compteOrId};
+  else if(action==='delete') payload={action:'delete',key,id:compteOrId};
+  else if(action==='saveLibraries') payload={action:'saveLibraries',key,bibliotheques:compteOrId};
+  else if(action==='saveSpaces') payload={action:'saveSpaces',key,espaces:compteOrId};
+  else if(action==='renameSpace') payload={action:'renameSpace',key,ancien:compteOrId.ancien,nouveau:compteOrId.nouveau};
+  else throw new Error('Action cloud inconnue.');
+  const response=await fetch(GOOGLE_SHEETS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  const data=await response.json();
+  if(!data.success)throw new Error(data.error||'Écriture Google Sheets impossible.');
+  return true;
+}
+function profileToCloud(p){
+  return {
+    ID:String(p.id||id()),
+    APPAREIL:p.device||'LDPlayer',
+    USERNAME:p.user||'',
+    PASSWORD:p.password||'',
+    'FULL NAME':p.fullname||'',
+    BIO:p.bio||'',
+    FOLLOW:p.follow||'',
+    LINK:p.link||'',
+    DATE:new Date().toISOString(),
+    STATUT:p.instanceNumber||''
+  };
+}
+function cloudToProfile(row){
+  return {
+    id:String(row.ID||id()),
+    device:String(row.APPAREIL||'LDPlayer'),
+    user:String(row.USERNAME||''),
+    password:String(row.PASSWORD||''),
+    fullname:String(row['FULL NAME']||''),
+    bio:String(row.BIO||''),
+    follow:String(row.FOLLOW||''),
+    link:String(row.LINK||''),
+    instanceNumber:String(row.STATUT||'')
+  };
+}
+function globalSettingsPayload(){
+  return {
+    ID:'__GLOBAL_SETTINGS__',APPAREIL:'GLOBAL',USERNAME:'__SETTINGS__',PASSWORD:'',
+    'FULL NAME':'',BIO:JSON.stringify({globalCTAs,globalCaptions,globalDescriptions}),
+    FOLLOW:'',LINK:'',DATE:new Date().toISOString(),STATUT:'Bibliothèques partagées'
+  };
+}
+async function saveGlobalSettingsToCloud(){
+  if(!getCloudKey(false))return;
+  try{
+    await cloudPost('saveLibraries',{ctas:globalCTAs,captions:globalCaptions,descriptions:globalDescriptions});
+    await cloudPost('save',globalSettingsPayload());
+  }catch(error){cloudStatus('Erreur de synchronisation des bibliothèques : '+error.message,'err');}
+}
+function scheduleCloudProfileSave(){
+  if(!getCloudKey(false))return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(async()=>{
+    try{
+      const targets=selectedDevice==='ALL'?profiles:profiles.filter(p=>(p.device||'LDPlayer')===selectedDevice);
+      for(const profile of targets) await cloudPost('save',profileToCloud(profile));
+      cloudStatus('Modifications enregistrées dans Google Sheets.','ok');
+    }catch(error){cloudStatus('Enregistrement en ligne impossible : '+error.message,'err');}
+  },450);
+}
+async function syncNow(showPrompt=true){
+  if(cloudSyncBusy)return;
+  if(!getCloudKey(showPrompt)){cloudStatus('Clé API manquante. Renseigne-la pour activer la synchronisation.','err');return;}
+  cloudSyncBusy=true;
+  cloudStatus('Synchronisation avec Google Sheets…');
+  try{
+    const cloudData=await cloudGet();
+    const rows=cloudData.comptes||[];
+    const globalRow=rows.find(row=>String(row.ID)==='__GLOBAL_SETTINGS__');
+    const cloudProfiles=rows.filter(row=>row.ID && String(row.ID)!=='__GLOBAL_SETTINGS__').map(cloudToProfile);
+    if(Array.isArray(cloudData.espaces)&&cloudData.espaces.length){
+      cloudSpaces=cloudData.espaces.map(x=>String(x)).filter(Boolean);
+      localStorage.setItem('instagram_device_spaces_v1',JSON.stringify(cloudSpaces));
+      refreshDeviceSelector();
+    }else if(!localStorage.getItem('instagram_device_spaces_v1')){
+      await cloudPost('saveSpaces',cloudSpaces);
+    }
+    const localMissing=profiles.filter(p=>!p.device);
+    if(localMissing.length){
+      let destination=selectedDevice;
+      if(destination==='ALL'){
+        const answer=prompt('Tes anciens profils n’ont pas encore d’espace. Où les classer ?\n1 = LDPlayer\n2 = iPhone X 64 Go\n3 = iPhone X 256 Go','1');
+        destination=({'1':'LDPlayer','2':'iPhone X 64 Go','3':'iPhone X 256 Go'})[String(answer||'').trim()];
+      }
+      if(destination&&destination!=='ALL')localMissing.forEach(p=>p.device=destination);
+    }
+    const scopeMatches=p=>selectedDevice==='ALL'||p.device===selectedDevice;
+    const localScope=profiles.filter(scopeMatches);
+    const remoteScope=cloudProfiles.filter(scopeMatches);
+    if(cloudData.comptesInitialise){
+      // Google Sheets devient la source de vérité : les suppressions faites dans
+      // l'onglet COMPTES sont aussi répercutées dans le navigateur.
+      profiles=profiles.filter(p=>!scopeMatches(p)).concat(remoteScope);
+      localStorage.setItem(PROFILE_STORE,JSON.stringify(profiles));
+    }else{
+      // Premier raccordement : on conserve et importe les profils déjà présents localement.
+      for(const profile of localScope)await cloudPost('save',profileToCloud(profile));
+    }
+    const libraries=cloudData.bibliotheques||{};
+    const hasCloudLibrary=cloudData.bibliothequesReady===true ||
+      [libraries.ctas,libraries.captions,libraries.descriptions].some(a=>Array.isArray(a)&&a.length);
+    if(hasCloudLibrary){
+      if(Array.isArray(libraries.ctas))globalCTAs=libraries.ctas;
+      if(Array.isArray(libraries.captions))globalCaptions=libraries.captions;
+      if(Array.isArray(libraries.descriptions))globalDescriptions=libraries.descriptions;
+    }else if(globalRow){
+      try{
+        const settings=JSON.parse(globalRow.BIO||'{}');
+        if(Array.isArray(settings.globalCTAs)&&settings.globalCTAs.length)globalCTAs=settings.globalCTAs;
+        if(Array.isArray(settings.globalCaptions))globalCaptions=settings.globalCaptions;
+        if(Array.isArray(settings.globalDescriptions)&&settings.globalDescriptions.length)globalDescriptions=settings.globalDescriptions;
+      }catch(e){throw new Error('Les bibliothèques partagées dans Sheets sont illisibles.');}
+      await cloudPost('saveLibraries',{ctas:globalCTAs,captions:globalCaptions,descriptions:globalDescriptions});
+    }else{
+      await cloudPost('saveLibraries',{ctas:globalCTAs,captions:globalCaptions,descriptions:globalDescriptions});
+      await cloudPost('save',globalSettingsPayload());
+    }
+    localStorage.setItem(CTA_STORE,JSON.stringify(globalCTAs));
+    localStorage.setItem(CAPTION_STORE,JSON.stringify(globalCaptions));
+    localStorage.setItem(DESCRIPTION_STORE,JSON.stringify(globalDescriptions));
+    if(typeof initSettings==='function')initSettings();
+    renderList();
+    if(currentId&&profiles.some(p=>p.id===currentId))renderFields();
+    cloudStatus('Synchronisation terminée • '+profiles.length+' profil(s) disponibles.','ok');
+  }catch(error){cloudStatus('Synchronisation échouée : '+error.message,'err');}
+  finally{cloudSyncBusy=false;}
+}
+async function cloudDeleteProfile(profileId){
+  if(!getCloudKey(false))return;
+  try{await cloudPost('delete',profileId);}
+  catch(error){cloudStatus('Suppression en ligne impossible : '+error.message,'err');}
+}
 
 let profiles=[];
 
@@ -1377,6 +1640,7 @@ const q=(document.getElementById('search').value||'').toLowerCase();
 const list=document.getElementById('list');
 
 const found=profiles.filter(p=>
+(selectedDevice==='ALL'||(p.device||'LDPlayer')===selectedDevice) &&
 (p.user||'Sans nom').toLowerCase().includes(q)
 );
 
@@ -1432,8 +1696,11 @@ const username=name.trim().replace(/^@+/,'');
  
 const cleanUsername = username.replace(/[._]/g, '');
 
+const device=getWriteDevice();
+if(!device)return;
 const p={
 id:id(),
+device,
 user:username,
 instanceNumber:'',
 link:'https://fanslinky.com/'+cleanUsername,
@@ -2057,18 +2324,22 @@ return 'Follow '+handle.replace(/\s+/g,'');
 
 function save(){
 localStorage.setItem(PROFILE_STORE,JSON.stringify(profiles));
+scheduleCloudProfileSave();
 }
 
 function saveCTAs(){
 localStorage.setItem(CTA_STORE,JSON.stringify(globalCTAs));
+saveGlobalSettingsToCloud();
 }
 
 function saveCaptions(){
 localStorage.setItem(CAPTION_STORE,JSON.stringify(globalCaptions));
+saveGlobalSettingsToCloud();
 }
 
 function saveDescriptions(){
 localStorage.setItem(DESCRIPTION_STORE,JSON.stringify(globalDescriptions));
+saveGlobalSettingsToCloud();
 }
 
 
@@ -2179,6 +2450,7 @@ function deleteCurrent(){
 if(!confirm('Supprimer ce profil ?'))
 return;
 
+cloudDeleteProfile(currentId);
 profiles=profiles.filter(p=>p.id!==currentId);
 
 save();
@@ -2211,6 +2483,7 @@ function mapRow(row){
 
 const p={
 id:id(),
+device:importTargetDevice|| (selectedDevice==='ALL'?'LDPlayer':selectedDevice),
 user:'',
 instanceNumber:'',
 link:'',
@@ -2293,6 +2566,8 @@ return null;
 
 async function importFile(file){
 
+importTargetDevice=selectedDevice==='ALL'?getWriteDevice():selectedDevice;
+if(!importTargetDevice){document.getElementById('importFile').value='';return;}
 const ext=(file.name.split('.').pop()||'').toLowerCase();
 
 try{
@@ -2355,6 +2630,7 @@ e.message||"Impossible de lire ce fichier."
 }
 
 document.getElementById('importFile').value='';
+importTargetDevice=null;
 
 }
 
@@ -2621,7 +2897,9 @@ if(!confirm(
 
 return;
 
-profiles=[];
+const idsToDelete=profiles.filter(p=>selectedDevice==='ALL'||(p.device||'LDPlayer')===selectedDevice).map(p=>p.id);
+idsToDelete.forEach(cloudDeleteProfile);
+profiles=selectedDevice==='ALL'?[]:profiles.filter(p=>(p.device||'LDPlayer')!==selectedDevice);
 
 save();
 
@@ -2692,7 +2970,14 @@ document.getElementById(
 
 initSettings();
 
+refreshDeviceSelector();
+const deviceSelect=document.getElementById('deviceSpace');
+if(deviceSelect){deviceSelect.value=selectedDevice;}
 renderList();
+if(getCloudKey(false)){
+  syncNow(false);
+  setInterval(()=>{if(!document.hidden&&!cloudSyncBusy)syncNow(false);},30000);
+}
 
 </script>
 
