@@ -1733,6 +1733,9 @@ document.getElementById('detailTitle').innerHTML=
 
 function openProfile(pid){
 
+// Memorise la position de la liste avant d’ouvrir un profil.
+window.__homeListScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+
 currentId=pid;
 
 const p=profiles.find(x=>x.id===pid);
@@ -1765,6 +1768,13 @@ document.getElementById('detail').classList.remove('show');
 document.getElementById('home').style.display='block';
 
 renderList();
+
+// Restaurer exactement la position précédente dans la liste des comptes.
+const savedScrollY = Number(window.__homeListScrollY) || 0;
+requestAnimationFrame(()=>{
+  window.scrollTo({top:savedScrollY, behavior:'instant'});
+  requestAnimationFrame(()=>window.scrollTo({top:savedScrollY, behavior:'instant'}));
+});
 
 }
 
