@@ -889,7 +889,7 @@ Prépare tes contenus le matin.
     <div class="paneltitle">🔄 Rotation IP</div>
   </div>
   <div class="rotation-toolbar">
-    <div class="rotation-toolbar-text">Relais Python : connexion locale via HTTPS (localhost:8765). Dans LDPlayer, active le transfert ADB du port 8765. Aucun PIN ni saisie d’adresse IP.</div>
+    <div class="rotation-toolbar-text">Relais Python : connexion automatique au PC 192.168.1.199:8765. Aucun PIN ni saisie d’adresse IP. Seul le message retourné par le serveur sera affiché.</div>
     <button type="button" class="secondary small-btn" onclick="addRotationProxy()">＋ Ajouter un lien</button>
   </div>
   <div id="rotationList" class="rotation-list"></div>
@@ -3269,7 +3269,7 @@ async function rotateOneProxy(index){
   renderRotation();
   setRotationResponse(index,'Rotation en cours…','wait');
 
-  const RELAY_BASE='https://localhost:8765';
+  const RELAY_BASE='https://192.168.1.199:8765';
   try{
     const relayUrl=RELAY_BASE+'/proxy?url='+encodeURIComponent(proxy.url);
     const response=await fetch(relayUrl,{
@@ -3293,7 +3293,7 @@ async function rotateOneProxy(index){
 
 <script>
 // ===== MAJESTAPI / 4 FOURNISSEURS =====
-const MAJESTA_RELAY_BASE='https://localhost:8765';
+const MAJESTA_RELAY_BASE='https://192.168.1.199:8765';
 const MAJESTA_PROVIDERS=['herosms','herosms2','smspool','pingme'];
 
 function openMajesta(){
@@ -3422,7 +3422,7 @@ async function checkMajestaRelay(){
 
 <script>
 // Nettoyage local : le script Python ne peut agir que sur le dossier fixe Pictures.
-let MEDIA_CLEANUP_API='https://localhost:8765';
+let MEDIA_CLEANUP_API='https://192.168.1.199:8765';
 let mediaCleanupPreviewCount=0;
 function openMediaCleanup(){
   document.getElementById('home').style.display='none';
