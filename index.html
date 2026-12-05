@@ -1600,7 +1600,7 @@ list.innerHTML=found.map(p=>`
 
 <div class="usercard">
 
-<button type="button" class="avatar avatar-button" aria-label="Ouvrir le compte ${esc(p.user||'')}" onclick="openProfile('${p.id}')">
+<button type="button" class="avatar avatar-button" aria-label="Ouvrir le compte ${esc(p.user||'')}" onclick="openInstagramReels('${esc(p.user||'')}')">
 <span class="avatar-instance">${esc(p.instanceNumber || '—')}</span>
 </button>
 
@@ -1709,6 +1709,17 @@ if(currentDescriptionIndex < 0){
 }
 descriptionIndex[currentId] = currentDescriptionIndex;
 
+}
+
+
+function openInstagramReels(username){
+const cleanUsername=String(username||'').trim().replace(/^@+/, '');
+if(!cleanUsername){
+alert('Nom d’utilisateur Instagram introuvable.');
+return;
+}
+const url='https://www.instagram.com/'+encodeURIComponent(cleanUsername)+'/reels/';
+window.open(url,'_blank','noopener,noreferrer');
 }
 
 
