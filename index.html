@@ -21,9 +21,9 @@ input[type=file]{display:none}
 .notice{font-size:11px;color:var(--muted);line-height:1.5;margin:0 2px 14px}
 .list{display:grid;gap:10px}
 .usercard{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px #1b25400a}
-.avatar{width:43px;height:43px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0}
-.userinfo{min-width:0;flex:1}.username{font-size:15px;font-weight:850;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);margin-top:4px}.instance-display{font-size:13px;font-weight:400;color:#fff;margin:0 0 3px;letter-spacing:.2px}
-.detail-instance{display:block;font-size:14px;font-weight:400;color:#fff;white-space:nowrap;letter-spacing:.2px;margin:2px 0 0}.detail-profile-name{display:block}.instance-bottom{font-size:14px;margin:14px 2px 0;text-align:right}.profile-more{margin:10px 0 0}.profile-more-content{margin-top:12px}.library-toggle{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px;color:var(--ink)}.library-toggle summary{cursor:pointer;font-size:14px;font-weight:750;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.library-toggle summary::-webkit-details-marker{display:none}.library-toggle summary::after{content:"＋";font-size:18px;color:var(--accent)}.library-toggle[open] summary::after{content:"−"}
+.avatar{width:43px;height:43px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0}.avatar-button{padding:0;border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;background:var(--soft);color:var(--accent);font:inherit;flex-shrink:0}.avatar-button .avatar-letter{font-size:17px;font-weight:900}.avatar-button .avatar-instance{font-size:16px;font-weight:900;color:var(--accent);margin-top:0;max-width:39px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.userinfo{min-width:0;flex:1}.username{font-size:17px;font-weight:850;overflow-wrap:anywhere}.meta{font-size:13px;color:var(--muted);margin-top:4px}.instance-display{font-size:15px;font-weight:400;color:#fff;margin:0 0 3px;letter-spacing:.2px}
+.detail-instance{display:block;font-size:16px;font-weight:400;color:#fff;white-space:nowrap;letter-spacing:.2px;margin:2px 0 0}.detail-profile-name{display:block}.instance-bottom{font-size:14px;margin:14px 2px 0;text-align:right}.profile-more{margin:10px 0 0}.profile-more-content{margin-top:12px}.library-toggle{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px;color:var(--ink)}.library-toggle summary{cursor:pointer;font-size:14px;font-weight:750;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.library-toggle summary::-webkit-details-marker{display:none}.library-toggle summary::after{content:"＋";font-size:18px;color:var(--accent)}.library-toggle[open] summary::after{content:"−"}
 .openbtn{background:var(--soft);color:var(--accent);padding:10px 13px;white-space:nowrap}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:17px;font-size:13px}
 .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
@@ -1184,6 +1184,7 @@ function profileToCloud(p){
     'FULL NAME':p.fullname||'',
     BIO:p.bio||'',
     FOLLOW:p.follow||'',
+    FOLLOWERS:p.followers??'',
     LINK:p.link||'',
     DATE:new Date().toISOString(),
     STATUT:p.instanceNumber||''
@@ -1198,6 +1199,7 @@ function cloudToProfile(row){
     fullname:String(row['FULL NAME']||''),
     bio:String(row.BIO||''),
     follow:String(row.FOLLOW||''),
+    followers:row.FOLLOWERS==null?'':String(row.FOLLOWERS),
     link:String(row.LINK||''),
     instanceNumber:String(row.STATUT||'')
   };
@@ -1598,16 +1600,16 @@ list.innerHTML=found.map(p=>`
 
 <div class="usercard">
 
-<div class="avatar">
-${esc((p.user||'?').replace('@','').charAt(0).toUpperCase())}
-</div>
+<button type="button" class="avatar avatar-button" aria-label="Ouvrir le compte ${esc(p.user||'')}" onclick="openProfile('${p.id}')">
+<span class="avatar-instance">${esc(p.instanceNumber || '—')}</span>
+</button>
 
 <div class="userinfo">
 
 <div class="username">
 ${esc(p.user||'User sans nom')}
 </div>
-${p.instanceNumber ? `<div class="instance-display">${esc(p.instanceNumber)}</div>` : ''}
+${p.followers !== undefined && p.followers !== null && String(p.followers).trim() !== '' ? `<div class="meta">${esc(p.followers)} followers</div>` : ''}
 
 </div>
 
@@ -1644,6 +1646,7 @@ id:id(),
 device,
 user:username,
 instanceNumber:'',
+followers:'',
 link:'https://fanslinky.com/'+cleanUsername,
 follow:'Follow @'+username
 };
@@ -2427,6 +2430,7 @@ id:id(),
 device:importTargetDevice|| (selectedDevice==='ALL'?'LDPlayer':selectedDevice),
 user:'',
 instanceNumber:'',
+followers:'',
 link:'',
 follow:'',
 password:'',
