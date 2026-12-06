@@ -51,6 +51,15 @@ input[type=file]{display:none}
 .danger{background:#3a2027;color:#ff9eaa;border:1px solid #63313b}.footer{text-align:center;color:#9aa1b1;font-size:10px;margin-top:20px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#30394b;color:white;padding:11px 16px;border-radius:30px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1}
 @media(min-width:600px){header{padding:28px 22px}h1{font-size:28px}.actions{grid-template-columns:1fr 1fr 1fr}.usercard{padding:17px}}
+/* Vue profil compacte : l'en-tête conserve uniquement « Espace de travail ». */
+body.profile-open header{padding:7px 14px 8px;border-radius:0 0 12px 12px}
+body.profile-open .eyebrow{font-size:11px;letter-spacing:1.2px}
+body.profile-open h1,body.profile-open .sub{display:none!important}
+body.profile-open main{padding-top:5px}
+body.profile-open #detail{margin-top:0;margin-bottom:8px;padding:12px;border-radius:14px}
+body.profile-open #detail .panelhead{margin-bottom:9px}
+body.profile-open #detail .search{margin-bottom:8px!important}
+
 
 /* ===== THREADS LINKS ===== */
 #threadsPanel{display:none}
@@ -1765,6 +1774,10 @@ async function openProfileFolder(pid){
 
 function openProfile(pid){
 
+document.body.classList.add('profile-open');
+const eyebrow=document.querySelector('header .eyebrow');
+if(eyebrow)eyebrow.textContent='Espace de travail';
+
 // Memorise la position de la liste avant d’ouvrir un profil.
 window.__homeListScrollY = window.scrollY || document.documentElement.scrollTop || 0;
 
@@ -1789,11 +1802,17 @@ document.getElementById('captionResults').innerHTML='';
 renderFields();
 
 document.getElementById('editor').style.display='none';
+window.scrollTo({top:0,behavior:'instant'});
+requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
 
 }
 
 
 function goHome(){
+
+document.body.classList.remove('profile-open');
+const eyebrow=document.querySelector('header .eyebrow');
+if(eyebrow)eyebrow.textContent='Instagram • espace de travail';
 
 document.getElementById('detail').classList.remove('show');
 
@@ -2030,6 +2049,9 @@ ${esc(text)}
 
 function renderFields(){
 
+const previousScrollY=window.scrollY||document.documentElement.scrollTop||0;
+const previousMore=document.querySelector('#fields details.profile-more');
+const keepMoreOpen=!!(previousMore&&previousMore.open);
 const p=profiles.find(x=>x.id===currentId);
 
 if(!p)return;
@@ -2056,7 +2078,7 @@ captionSlotHTML(3)
  descriptionHTML()
 +
 `<details class="library-toggle profile-more">
-<summary>Afficher plus</summary>
+<summary onclick="scrollMoreToTop(this)">Afficher plus</summary>
 <div class="profile-more-content">
 ${fieldHTML('instanceNumber','NUMÉRO D’INSTANCE')}
 ${fieldHTML('password','PASSWORD')}
@@ -2067,6 +2089,19 @@ ${fieldHTML('follow','@FOLLOW')}
 </div>
 </details>`;
 
+const refreshedMore=document.querySelector('#fields details.profile-more');
+if(refreshedMore&&keepMoreOpen)refreshedMore.open=true;
+requestAnimationFrame(()=>window.scrollTo({top:previousScrollY,behavior:'instant'}));
+
+}
+
+function scrollMoreToTop(summary){
+  const details=summary&&summary.closest('details');
+  if(!details)return;
+  requestAnimationFrame(()=>{
+    const top=details.getBoundingClientRect().top+window.scrollY-58;
+    window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+  });
 }
 
 
