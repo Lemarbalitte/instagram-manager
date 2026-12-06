@@ -1327,7 +1327,7 @@ async function syncNow(showPrompt=true){
     if(typeof initSettings==='function')initSettings();
     renderList();
     if(currentId&&profiles.some(p=>p.id===currentId))renderFields();
-    cloudStatus('Synchronisation terminée • '+profiles.length+' profil(s) disponibles.','ok');
+    cloudStatus('Terminée • '+profiles.length+' profil(s) dispo.','ok');
   }catch(error){cloudStatus('Synchronisation échouée : '+error.message,'err');}
   finally{cloudSyncBusy=false;}
 }
