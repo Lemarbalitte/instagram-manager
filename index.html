@@ -22,9 +22,9 @@ input[type=file]{display:none}
 .list{display:grid;gap:10px}
 .usercard{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px #1b25400a}
 .avatar{width:43px;height:43px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0}.avatar-button{padding:0;border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;background:var(--soft);color:var(--accent);font:inherit;flex-shrink:0}.avatar-button .avatar-letter{font-size:17px;font-weight:900}.avatar-button .avatar-instance{font-size:16px;font-weight:900;color:var(--accent);margin-top:0;max-width:39px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.userinfo{min-width:0;flex:1}.username{font-size:17px;font-weight:850;overflow-wrap:anywhere}.meta{font-size:13px;color:var(--muted);margin-top:4px}.instance-display{font-size:15px;font-weight:400;color:#fff;margin:0 0 3px;letter-spacing:.2px}
+.userinfo{min-width:0;flex:1}.name-row{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap}.username{font-size:17px;font-weight:850;white-space:nowrap;overflow-wrap:normal;flex:0 0 auto}.meta{font-size:13px;color:var(--muted);margin-top:4px}.instance-display{font-size:15px;font-weight:400;color:#fff;margin:0 0 3px;letter-spacing:.2px}
 .detail-instance{display:block;font-size:16px;font-weight:400;color:#fff;white-space:nowrap;letter-spacing:.2px;margin:2px 0 0}.detail-profile-name{display:block}.instance-bottom{font-size:14px;margin:14px 2px 0;text-align:right}.profile-more{margin:10px 0 0}.profile-more-content{margin-top:12px}.library-toggle{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px;color:var(--ink)}.library-toggle summary{cursor:pointer;font-size:14px;font-weight:750;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.library-toggle summary::-webkit-details-marker{display:none}.library-toggle summary::after{content:"＋";font-size:18px;color:var(--accent)}.library-toggle[open] summary::after{content:"−"}
-.openbtn{background:var(--soft);color:var(--accent);padding:10px 13px;white-space:nowrap}
+.openbtn{background:var(--soft);color:var(--accent);padding:10px 13px;white-space:nowrap}.folderbtn{background:var(--soft);color:var(--accent);padding:8px 10px;white-space:nowrap;flex:0 0 auto}.profile-name-btn{appearance:none;border:0;background:transparent;color:inherit;padding:0;margin:0;font:inherit;font-weight:850;font-size:17px;text-align:left;white-space:nowrap;flex:0 0 auto;cursor:pointer}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:17px;font-size:13px}
 .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .panel.show{display:block}.panelhead{display:flex;align-items:center;gap:10px;margin-bottom:13px}
@@ -1186,6 +1186,7 @@ function profileToCloud(p){
     FOLLOW:p.follow||'',
     FOLLOWERS:p.followers??'',
     LINK:p.link||'',
+    'Folder Path':p.folderPath||'',
     DATE:new Date().toISOString(),
     STATUT:p.instanceNumber||''
   };
@@ -1201,6 +1202,7 @@ function cloudToProfile(row){
     follow:String(row.FOLLOW||''),
     followers:row.FOLLOWERS==null?'':String(row.FOLLOWERS),
     link:String(row.LINK||''),
+    folderPath:String(row['Folder Path']||''),
     instanceNumber:String(row.STATUT||'')
   };
 }
@@ -1606,16 +1608,13 @@ list.innerHTML=found.map(p=>`
 
 <div class="userinfo">
 
-<div class="username">
-${esc(p.user||'User sans nom')}
+<div class="name-row">
+<button type="button" class="username profile-name-btn" aria-label="Ouvrir le profil ${esc(p.user||'User sans nom')}" onclick="openProfile('${esc(p.id)}')">${esc(p.user||'User sans nom')}</button>
 </div>
 ${p.followers !== undefined && p.followers !== null && String(p.followers).trim() !== '' ? `<div class="meta">${esc(p.followers)} followers</div>` : ''}
 
 </div>
-
-<button class="openbtn" onclick="openProfile('${p.id}')">
-Ouvrir
-</button>
+<button class="folderbtn" type="button" title="Ouvrir le dossier Windows" aria-label="Ouvrir le dossier de ${esc(p.user||'')}" onclick="openProfileFolder('${esc(p.id)}')">📁</button>
 
 </div>
 
@@ -1730,6 +1729,27 @@ document.getElementById('detailTitle').innerHTML=
 `<span class="detail-profile-name">${name}</span>${instance ? `<span class="detail-instance">${esc(instance)}</span>` : ''}`;
 }
 
+
+async function openProfileFolder(pid){
+  const p=profiles.find(x=>String(x.id)===String(pid));
+  const folderPath=String(p?.folderPath||'').trim();
+  if(!folderPath){
+    toast('Aucun chemin renseigné dans la colonne Folder Path.');
+    return;
+  }
+  try{
+    const response=await fetch(MEDIA_CLEANUP_API.replace(/\/$/,'')+'/open',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({path:folderPath})
+    });
+    const data=await response.json().catch(()=>({error:'Réponse du relais illisible.'}));
+    if(!response.ok)throw new Error(data.error||('Erreur HTTP '+response.status));
+    toast(data.message||'Dossier ouvert.');
+  }catch(error){
+    alert('Impossible d’ouvrir le dossier. Vérifie que le relais Python mis à jour est lancé.\\n'+error.message);
+  }
+}
 
 function openProfile(pid){
 
