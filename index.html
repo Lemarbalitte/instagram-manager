@@ -20,7 +20,7 @@ input[type=file]{display:none}
 .search{width:100%;border:1px solid var(--line);border-radius:13px;padding:14px 15px;font-size:14px;background:#151a24;color:var(--ink);outline:none;margin-bottom:13px}
 .notice{font-size:11px;color:var(--muted);line-height:1.5;margin:0 2px 14px}
 .list{display:grid;gap:10px}
-.usercard{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px #1b25400a}
+.usercard{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px #1b25400a;cursor:pointer}.usercard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .avatar{width:43px;height:43px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0}.avatar-button{padding:0;border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;background:var(--soft);color:var(--accent);font:inherit;flex-shrink:0}.avatar-button .avatar-letter{font-size:17px;font-weight:900}.avatar-button .avatar-instance{font-size:16px;font-weight:900;color:var(--accent);margin-top:0;max-width:39px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .userinfo{min-width:0;flex:1}.name-row{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap}.username{font-size:17px;font-weight:850;white-space:nowrap;overflow-wrap:normal;flex:0 0 auto}.meta{font-size:13px;color:var(--muted);margin-top:4px}.instance-display{font-size:15px;font-weight:400;color:#fff;margin:0 0 3px;letter-spacing:.2px}
 .detail-instance{display:block;font-size:16px;font-weight:400;color:#fff;white-space:nowrap;letter-spacing:.2px;margin:2px 0 0}.detail-profile-name{display:block}.instance-bottom{font-size:14px;margin:14px 2px 0;text-align:right}.profile-more{margin:10px 0 0}.profile-more-content{margin-top:12px}.library-toggle{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px;color:var(--ink)}.library-toggle summary{cursor:pointer;font-size:14px;font-weight:750;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.library-toggle summary::-webkit-details-marker{display:none}.library-toggle summary::after{content:"＋";font-size:18px;color:var(--accent)}.library-toggle[open] summary::after{content:"−"}
@@ -345,8 +345,8 @@ input[type=file]{display:none}
 
 
 /* ===== GOOGLE SHEETS SYNC ===== */
-.cloud-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#111722;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 13px}
-.cloud-toolbar label{font-size:11px;color:var(--muted);font-weight:800}
+.cloud-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#171d2b 0%,#111722 65%,#17162a 100%);border:1px solid #37364e;border-radius:14px;padding:13px;margin:0 0 13px;box-shadow:inset 0 1px 0 #ffffff08}
+.cloud-toolbar label{font-size:11px;color:#c4b8ff;font-weight:900;letter-spacing:1.2px}
 .cloud-toolbar select{flex:1;min-width:190px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#0d121b;color:var(--ink);font:inherit}
 .cloud-toolbar button{min-height:42px;padding:10px 14px}
 .cloud-status{flex-basis:100%;font-size:11px;color:var(--muted);line-height:1.45}
@@ -1600,21 +1600,21 @@ return;
 
 list.innerHTML=found.map(p=>`
 
-<div class="usercard">
+<div class="usercard" role="link" tabindex="0" onclick="openProfile('${esc(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfile('${esc(p.id)}')}">
 
-<button type="button" class="avatar avatar-button" aria-label="Ouvrir le compte ${esc(p.user||'')}" onclick="openInstagramReels('${esc(p.user||'')}')">
+<button type="button" class="avatar avatar-button" aria-label="Ouvrir le compte ${esc(p.user||'')}" onclick="event.stopPropagation();openInstagramReels('${esc(p.user||'')}')">
 <span class="avatar-instance">${esc(p.instanceNumber || '—')}</span>
 </button>
 
 <div class="userinfo">
 
 <div class="name-row">
-<button type="button" class="username profile-name-btn" aria-label="Ouvrir le profil ${esc(p.user||'User sans nom')}" onclick="openProfile('${esc(p.id)}')">${esc(p.user||'User sans nom')}</button>
+<button type="button" class="username profile-name-btn" aria-label="Ouvrir le profil ${esc(p.user||'User sans nom')}" onclick="event.stopPropagation();openProfile('${esc(p.id)}')">${esc(p.user||'User sans nom')}</button>
 </div>
 ${p.followers !== undefined && p.followers !== null && String(p.followers).trim() !== '' ? `<div class="meta">${esc(p.followers)} followers</div>` : ''}
 
 </div>
-<button class="folderbtn" type="button" title="Ouvrir le dossier Windows" aria-label="Ouvrir le dossier de ${esc(p.user||'')}" onclick="openProfileFolder('${esc(p.id)}')">📁</button>
+<button class="folderbtn" type="button" title="Ouvrir le dossier Windows" aria-label="Ouvrir le dossier de ${esc(p.user||'')}" onclick="event.stopPropagation();openProfileFolder('${esc(p.id)}')">📁</button>
 
 </div>
 
