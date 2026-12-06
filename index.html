@@ -358,6 +358,18 @@ body.profile-open #detail .search{margin-bottom:8px!important}
 #detail #fields .fieldtop{margin:0 2px 6px!important;min-height:14px}
 #detail #fields .fieldtop .label{display:block}
 #detail #fields .field > .value{display:block;box-sizing:border-box;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:#111722;color:#eee8ff;box-shadow:none}
+/* Empêche la sélection accidentelle du texte dans les zones interactives du profil.
+   Les gestionnaires onclick restent inchangés : précédent, copier, suivant et modifier fonctionnent. */
+#detail #fields .field > .value.cta-value,
+#detail #fields .field > .value.caption-value,
+#detail #fields .field > .value.description-interactive{
+  user-select:none!important;
+  -webkit-user-select:none!important;
+  -moz-user-select:none!important;
+  -ms-user-select:none!important;
+  -webkit-touch-callout:none;
+  cursor:pointer;
+}
 #detail #fields .field > .value:hover{border-color:var(--accent)}
 #detail #fields .field > .value.copied-field{background:#145b3c!important;border-color:#35b879!important;color:#f0fff7!important;box-shadow:0 0 0 2px #35b87930}
 #detail #fields .profile-more-content .more-field-value{min-height:42px;padding:10px 12px;border:1px solid var(--line)!important;border-radius:13px;background:#111722!important;box-shadow:none!important}
