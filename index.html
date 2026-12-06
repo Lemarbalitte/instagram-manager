@@ -1268,7 +1268,7 @@ async function syncNow(showPrompt=true){
   if(cloudSyncBusy)return;
   if(!getCloudKey(showPrompt)){cloudStatus('Clé API manquante. Renseigne-la pour activer la synchronisation.','err');return;}
   cloudSyncBusy=true;
-  cloudStatus('Synchronisation avec Google Sheets…');
+  cloudStatus('Synchro en cours...');
   try{
     const cloudData=await cloudGet();
     const rows=cloudData.comptes||[];
