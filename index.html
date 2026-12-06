@@ -3052,6 +3052,15 @@ if(getCloudKey(false)){
 .more-field-value:hover{border-color:#a18aff}
 .more-field-value.copied-field{background:#145b3c!important;border-color:#35b879!important;color:#f0fff7!important;box-shadow:0 0 0 2px #35b87930}
 
+
+/* PROFIL OUVERT : aucun texte sélectionnable, sans désactiver les clics ni les actions. */
+#detail #fields,
+#detail #fields *{
+  -webkit-user-select:none!important;
+  -moz-user-select:none!important;
+  -ms-user-select:none!important;
+  user-select:none!important;
+}
 </style>
 
 <button id="floatingBackButton" type="button" onclick="navigateBack()">Retour</button>
