@@ -174,45 +174,34 @@ body.profile-open #detail .search{margin-bottom:8px!important}
 /* ===== ROTATION IP ===== */
 #rotationPanel{display:none}
 #rotationPanel.show{display:block}
-#rotationPanel .rotation-list{display:grid;gap:12px}
-#rotationPanel .rotation-item{background:#111722;border:1px solid var(--line);border-radius:14px;padding:13px}
-#rotationPanel .rotation-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-#rotationPanel .rotation-name{font-weight:800;flex:1;min-width:150px}
-#rotationPanel .rotation-main{background:#171e30;color:#fff;border:1px solid #343d52;padding:10px 16px}
-#rotationPanel .rotation-main:disabled{opacity:.55;cursor:wait}
-#rotationPanel .rotation-response{margin-top:10px;padding:10px;border-radius:9px;background:#0b1019;border:1px solid #293244;color:#cbd3e1;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:38px}
-#rotationPanel .rotation-response.ok{border-color:#267b5c;color:#7ee0b7}
-#rotationPanel .rotation-response.err{border-color:#85414c;color:#ffadb7}
-#rotationPanel .rotation-response.wait{border-color:#826b35;color:#f3d28a}
-#rotationPanel .hint{font-size:11px;line-height:1.5;color:var(--muted);margin:8px 1px 0}
-
-#rotationPanel .rotation-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#111722;border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:12px}
-#rotationPanel .rotation-toolbar-text{font-size:11px;color:var(--muted);line-height:1.5}
-#rotationPanel .rotation-item{display:block!important}
-#rotationPanel .rotation-item .rotation-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#rotationPanel .rotation-item .rotation-name{flex:1;min-width:0;overflow-wrap:anywhere}
-#rotationPanel .rotation-actions{display:grid;grid-template-columns:minmax(112px,1fr) 42px 42px;gap:7px;align-items:center;flex-shrink:0}
-#rotationPanel .rotation-actions button{min-width:0;min-height:42px;padding:8px 9px;display:grid;place-items:center}
-#rotationPanel .rotation-edit-btn{background:#20283a;color:#fff;border:1px solid #39445c;font-size:19px}
-#rotationPanel .rotation-delete-btn{background:#3a2026;color:#ffb5bf;border:1px solid #61313a;font-size:18px}
-#rotationPanel .rotation-main:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.65)}
-#rotationPanel .rotation-edit-btn:disabled,#rotationPanel .rotation-delete-btn:disabled{opacity:.4;cursor:not-allowed}
-.editactions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.editactions button{min-height:44px}
-.editactions .icon-action{font-size:20px;padding:10px}
+#rotationPanel .rotation-list, #profileRotationSection .rotation-list{display:grid;gap:12px}
+#rotationPanel .rotation-item, #profileRotationSection .rotation-item{background:#111722;border:1px solid var(--line);border-radius:14px;padding:13px;display:block}
+#rotationPanel .rotation-row, #profileRotationSection .rotation-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#rotationPanel .rotation-name, #profileRotationSection .rotation-name{font-weight:800;flex:1;min-width:0;overflow-wrap:anywhere}
+#rotationPanel .rotation-main, #profileRotationSection .rotation-main{background:#171e30;color:#fff;border:1px solid #343d52;padding:10px 16px}
+#rotationPanel .rotation-main:disabled, #profileRotationSection .rotation-main:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.65)}
+#rotationPanel .rotation-response, #profileRotationSection .rotation-response{margin-top:9px;padding:9px 10px;border-radius:9px;background:#0d121b;border:1px solid #293244;color:var(--muted);font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-height:18px}
+#rotationPanel .rotation-response.ok, #profileRotationSection .rotation-response.ok{border-color:#267b5c;color:#48c99a}
+#rotationPanel .rotation-response.err, #profileRotationSection .rotation-response.err{border-color:#85414c;color:#ff9eaa}
+#rotationPanel .rotation-response.wait, #profileRotationSection .rotation-response.wait{border-color:#826b35;color:#f3c969}
+#rotationPanel .hint, #profileRotationSection .hint{font-size:11px;line-height:1.5;color:var(--muted);margin:8px 1px 0}
+#rotationPanel .rotation-toolbar, #profileRotationSection .rotation-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#111722;border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:12px}
+#rotationPanel .rotation-toolbar-text, #profileRotationSection .rotation-toolbar-text{font-size:11px;color:var(--muted);line-height:1.5}
+#rotationPanel .rotation-item .rotation-row, #profileRotationSection .rotation-item .rotation-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+#rotationPanel .rotation-actions, #profileRotationSection .rotation-actions{display:grid;grid-template-columns:minmax(94px,1fr) 40px 40px;gap:5px;align-items:center;flex-shrink:0}
+#rotationPanel .rotation-actions button, #profileRotationSection .rotation-actions button{min-width:0;min-height:40px;padding:7px;display:grid;place-items:center}
+#rotationPanel .rotation-edit-btn, #profileRotationSection .rotation-edit-btn{background:#20283a;color:#fff;border:1px solid #39445c;font-size:19px}
+#rotationPanel .rotation-delete-btn, #profileRotationSection .rotation-delete-btn{background:#3a2026;color:#ffb5bf;border:1px solid #61313a;font-size:18px}
+#rotationPanel .rotation-edit-btn:disabled, #rotationPanel .rotation-delete-btn:disabled, #profileRotationSection .rotation-edit-btn:disabled, #profileRotationSection .rotation-delete-btn:disabled{opacity:.4;cursor:not-allowed}
+#rotationPanel .rotation-http-meta, #profileRotationSection .rotation-http-meta{display:block;margin-top:5px;font-size:10px;color:#7f8a9d}
+#rotationPanel .rotation-response strong, #profileRotationSection .rotation-response strong{font-weight:800}
 @media(max-width:420px){
-  #rotationPanel .rotation-item{padding:10px}
-  #rotationPanel .rotation-item .rotation-row{gap:8px;flex-wrap:nowrap}
-  #rotationPanel .rotation-actions{grid-template-columns:minmax(94px,1fr) 40px 40px;gap:5px}
-  #rotationPanel .rotation-actions button{min-height:40px;padding:7px}
+  #rotationPanel .rotation-item, #profileRotationSection .rotation-item{padding:10px}
+  #rotationPanel .rotation-item .rotation-row, #profileRotationSection .rotation-item .rotation-row{gap:6px;flex-wrap:nowrap}
+  #rotationPanel .rotation-actions, #profileRotationSection .rotation-actions{grid-template-columns:minmax(88px,1fr) 36px 36px;gap:4px}
+  #rotationPanel .rotation-actions button, #profileRotationSection .rotation-actions button{min-height:38px;padding:6px}
+  #rotationPanel .rotation-name, #profileRotationSection .rotation-name{font-size:12px}
 }
-#rotationPanel .rotation-response{white-space:pre-wrap;word-break:break-word;margin-top:9px;padding:9px 10px;background:#0d121b;border:1px solid #293244;border-radius:9px;font-size:11px;line-height:1.5;color:var(--muted);min-height:18px}
-#rotationPanel .rotation-response.wait{color:#f3c969}
-#rotationPanel .rotation-response.ok{color:#48c99a}
-#rotationPanel .rotation-response.err{color:#ff9eaa}
-#rotationPanel .rotation-http-meta{display:block;margin-top:5px;font-size:10px;color:#7f8a9d}
-#rotationPanel .rotation-response strong{font-weight:800}
-
 
 /* ===== REFONTE MODERNE : SECTION SMS US ===== */
 #majestaPanel{
@@ -1221,7 +1210,8 @@ function profileToCloud(p){
     LINK:p.link||'',
     'Folder Path':p.folderPath||'',
     DATE:new Date().toISOString(),
-    STATUT:p.instanceNumber||''
+    STATUT:p.instanceNumber||'',
+    ...(Object.prototype.hasOwnProperty.call(p,'rotation') ? {ROTATION:String(p.rotation||'')} : {})
   };
 }
 function cloudToProfile(row){
@@ -1236,7 +1226,8 @@ function cloudToProfile(row){
     followers:row.FOLLOWERS==null?'':String(row.FOLLOWERS),
     link:String(row.LINK||''),
     folderPath:String(row['Folder Path']||''),
-    instanceNumber:String(row.STATUT||'')
+    instanceNumber:String(row.STATUT||''),
+    rotation:String(row.ROTATION||'').trim()
   };
 }
 function globalSettingsPayload(){
@@ -1274,6 +1265,25 @@ async function syncNow(showPrompt=true){
     const rows=cloudData.comptes||[];
     const globalRow=rows.find(row=>String(row.ID)==='__GLOBAL_SETTINGS__');
     const cloudProfiles=rows.filter(row=>row.ID && String(row.ID)!=='__GLOBAL_SETTINGS__').map(cloudToProfile);
+    // Attribution ROTATION : lire Sheets jusqu'à trouver au moins une attribution,
+    // puis conserver cette première lecture dans le stockage local.
+    const ROTATION_ASSIGNMENTS_STORE='profile_rotation_assignments_v1';
+    let rotationAssignments=null;
+    try{rotationAssignments=JSON.parse(localStorage.getItem(ROTATION_ASSIGNMENTS_STORE)||'null');}catch(e){rotationAssignments=null;}
+    const hasCachedRotation=rotationAssignments && typeof rotationAssignments==='object' &&
+      !Array.isArray(rotationAssignments) && Object.keys(rotationAssignments).some(key=>key!=='_initialized');
+    if(!hasCachedRotation){
+      const freshAssignments={};
+      cloudProfiles.forEach(profile=>{if(profile.rotation)freshAssignments[profile.id]=profile.rotation;});
+      if(Object.keys(freshAssignments).length){
+        rotationAssignments=freshAssignments;
+        localStorage.setItem(ROTATION_ASSIGNMENTS_STORE,JSON.stringify(rotationAssignments));
+      }else{
+        rotationAssignments=null;
+        localStorage.removeItem(ROTATION_ASSIGNMENTS_STORE);
+      }
+    }
+    if(rotationAssignments)cloudProfiles.forEach(profile=>{profile.rotation=String(rotationAssignments[profile.id]||'');});
     if(Array.isArray(cloudData.espaces)&&cloudData.espaces.length){
       cloudSpaces=cloudData.espaces.map(x=>String(x)).filter(Boolean);
       localStorage.setItem('instagram_device_spaces_v1',JSON.stringify(cloudSpaces));
@@ -2092,6 +2102,11 @@ captionSlotHTML(3)
 +
  descriptionHTML()
 +
+`<div id="profileRotationSection" class="profile-rotation-section" style="display:none;margin-top:10px">
+<div class="fieldtop"><span class="label">ROTATION ATTRIBUÉE</span></div>
+<div id="profileRotationList" class="rotation-list"></div>
+</div>`
++
 `<details class="library-toggle profile-more">
 <summary onclick="scrollMoreToTop(this)">Afficher plus</summary>
 <div class="profile-more-content">
@@ -2106,6 +2121,7 @@ ${fieldHTML('follow','@FOLLOW')}
 
 const refreshedMore=document.querySelector('#fields details.profile-more');
 if(refreshedMore&&keepMoreOpen)refreshedMore.open=true;
+renderProfileRotation();
 requestAnimationFrame(()=>window.scrollTo({top:previousScrollY,behavior:'instant'}));
 
 }
@@ -3183,7 +3199,7 @@ function rotationSecondsLeft(url){
 }
 
 function updateRotationCooldownButtons(){
-  document.querySelectorAll('#rotationList [data-rotation-url]').forEach(button=>{
+  document.querySelectorAll('#rotationList [data-rotation-url], #profileRotationList [data-rotation-url]').forEach(button=>{
     const index=Number(button.dataset.rotationIndex);
     const url=button.dataset.rotationUrl;
     const seconds=rotationSecondsLeft(url);
@@ -3226,18 +3242,19 @@ function closeRotation(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function renderRotation(){
-  const list=document.getElementById('rotationList');
+function renderRotation(targetId='rotationList', assignedName=null, prefix='main'){
+  const list=document.getElementById(targetId);
   if(!list)return;
   list.innerHTML='';
-  if(!ROTATION_PROXIES.length){
+  const entries=assignedName===null?ROTATION_PROXIES.map((proxy,index)=>({proxy,index})):ROTATION_PROXIES.map((proxy,index)=>({proxy,index})).filter(x=>String(x.proxy.name||'').trim().toLowerCase()===String(assignedName).trim().toLowerCase());
+  if(!entries.length){
     const empty=document.createElement('div');
     empty.className='rotation-box';
-    empty.textContent='Aucun lien de rotation. Clique sur « Ajouter un lien ». ';
+    empty.textContent=assignedName===null?'Aucun lien de rotation. Clique sur « Ajouter un lien ». ':'Aucune rotation « '+assignedName+' » trouvée dans la liste des rotations.';
     list.appendChild(empty);
     return;
   }
-  ROTATION_PROXIES.forEach((proxy,index)=>{
+  entries.forEach(({proxy,index})=>{
     const card=document.createElement('div');
     card.className='rotation-item';
     const row=document.createElement('div');
@@ -3282,7 +3299,7 @@ function renderRotation(){
     row.append(name,actions);
 
     const response=document.createElement('div');
-    response.id='rotationResponse'+index;
+    response.id='rotationResponse'+prefix+'-'+index;
     const savedResponse=rotationResponseStates.get(index);
     response.className='rotation-response'+(savedResponse?.state?' '+savedResponse.state:'');
     response.textContent=savedResponse?.message || 'En attente de rotation.';
@@ -3291,6 +3308,16 @@ function renderRotation(){
     list.appendChild(card);
   });
 }
+
+function renderProfileRotation(){
+  const section=document.getElementById('profileRotationSection');
+  const p=profiles.find(x=>x.id===currentId);
+  const assigned=String(p?.rotation||'').trim();
+  if(!section)return;
+  section.style.display=assigned?'block':'none';
+  if(assigned)renderRotation('profileRotationList',assigned,'profile');
+}
+function renderAllRotationViews(){renderRotation();renderProfileRotation();}
 
 function addRotationProxy(){
   const name=prompt('Nom de l’instance à afficher :','M1');
@@ -3305,7 +3332,7 @@ function addRotationProxy(){
 
   ROTATION_PROXIES.push({name:cleanName,url:cleanUrl});
   saveRotationProxies();
-  renderRotation();
+  renderAllRotationViews();
 }
 
 function editRotationProxy(index){
@@ -3324,7 +3351,7 @@ function editRotationProxy(index){
   proxy.name=cleanName;
   proxy.url=cleanUrl;
   saveRotationProxies();
-  renderRotation();
+  renderAllRotationViews();
 }
 
 function deleteRotationProxy(index){
@@ -3333,16 +3360,18 @@ function deleteRotationProxy(index){
   if(!confirm('Supprimer le lien « '+proxy.name+' » ?'))return;
   ROTATION_PROXIES.splice(index,1);
   saveRotationProxies();
-  renderRotation();
+  renderAllRotationViews();
 }
 
 function setRotationResponse(index,message,state=''){
   // Sauvegarder avant tout rendu : renderRotation() recrée les éléments HTML.
   rotationResponseStates.set(index,{message:String(message ?? ''),state:state || ''});
-  const box=document.getElementById('rotationResponse'+index);
-  if(!box)return;
-  box.className='rotation-response'+(state?' '+state:'');
-  box.textContent=String(message ?? '');
+  ['main','profile'].forEach(prefix=>{
+    const box=document.getElementById('rotationResponse'+prefix+'-'+index);
+    if(!box)return;
+    box.className='rotation-response'+(state?' '+state:'');
+    box.textContent=String(message ?? '');
+  });
 }
 
 async function rotateOneProxy(index){
@@ -3356,7 +3385,7 @@ async function rotateOneProxy(index){
   }
 
   rotationBusyIndexes.add(index);
-  renderRotation();
+  renderAllRotationViews();
   setRotationResponse(index,'Rotation en cours…','wait');
 
   const RELAY_BASE='https://192.168.1.199:8765';
@@ -3366,15 +3395,20 @@ async function rotateOneProxy(index){
       method:'GET',mode:'cors',cache:'no-store',credentials:'omit',redirect:'follow'
     });
     const body=(await response.text()).trim();
-    // Afficher uniquement le texte retourné par le serveur, sans métadonnées Python/HTTP.
-    const visibleMessage=body || (response.ok?'Réponse vide.':'Échec de la rotation.');
+    // Présenter proprement les réponses JSON du relais au lieu d'afficher le JSON brut.
+    let visibleMessage=body || (response.ok?'Réponse vide.':'Échec de la rotation.');
+    try{
+      const data=JSON.parse(body);
+      if(data && typeof data.message==='string') visibleMessage=data.message==='changeip command has been sent'?'Commande de rotation envoyée.':data.message;
+      else if(data && typeof data.error==='string') visibleMessage=data.error;
+    }catch(_){ /* La réponse n'est pas du JSON : conserver le texte reçu. */ }
     setRotationResponse(index,visibleMessage,response.ok?'ok':'err');
   }catch(error){
     setRotationResponse(index,'Connexion impossible. Vérifie le relais et le réseau.','err');
   }finally{
     rotationBusyIndexes.delete(index);
     rotationCooldownUntil.set(proxy.url,Date.now()+ROTATION_COOLDOWN_MS);
-    renderRotation();
+    renderAllRotationViews();
     updateRotationCooldownButtons();
   }
 }
