@@ -1265,25 +1265,10 @@ async function syncNow(showPrompt=true){
     const rows=cloudData.comptes||[];
     const globalRow=rows.find(row=>String(row.ID)==='__GLOBAL_SETTINGS__');
     const cloudProfiles=rows.filter(row=>row.ID && String(row.ID)!=='__GLOBAL_SETTINGS__').map(cloudToProfile);
-    // Attribution ROTATION : lire Sheets jusqu'à trouver au moins une attribution,
-    // puis conserver cette première lecture dans le stockage local.
-    const ROTATION_ASSIGNMENTS_STORE='profile_rotation_assignments_v1';
-    let rotationAssignments=null;
-    try{rotationAssignments=JSON.parse(localStorage.getItem(ROTATION_ASSIGNMENTS_STORE)||'null');}catch(e){rotationAssignments=null;}
-    const hasCachedRotation=rotationAssignments && typeof rotationAssignments==='object' &&
-      !Array.isArray(rotationAssignments) && Object.keys(rotationAssignments).some(key=>key!=='_initialized');
-    if(!hasCachedRotation){
-      const freshAssignments={};
-      cloudProfiles.forEach(profile=>{if(profile.rotation)freshAssignments[profile.id]=profile.rotation;});
-      if(Object.keys(freshAssignments).length){
-        rotationAssignments=freshAssignments;
-        localStorage.setItem(ROTATION_ASSIGNMENTS_STORE,JSON.stringify(rotationAssignments));
-      }else{
-        rotationAssignments=null;
-        localStorage.removeItem(ROTATION_ASSIGNMENTS_STORE);
-      }
-    }
-    if(rotationAssignments)cloudProfiles.forEach(profile=>{profile.rotation=String(rotationAssignments[profile.id]||'');});
+    // Les attributions ROTATION viennent toujours de Google Sheets.
+    // Aucune copie persistante dans localStorage : une ancienne attribution
+    // en cache ne peut donc plus masquer une modification de la feuille.
+    try{localStorage.removeItem('profile_rotation_assignments_v1');}catch(e){}
     if(Array.isArray(cloudData.espaces)&&cloudData.espaces.length){
       cloudSpaces=cloudData.espaces.map(x=>String(x)).filter(Boolean);
       localStorage.setItem('instagram_device_spaces_v1',JSON.stringify(cloudSpaces));
