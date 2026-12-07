@@ -24,7 +24,7 @@ input[type=file]{display:none}
 .avatar{width:43px;height:43px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0}.avatar-button{padding:0;border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;background:var(--soft);color:var(--accent);font:inherit;flex-shrink:0}.avatar-button .avatar-letter{font-size:17px;font-weight:900}.avatar-button .avatar-instance{font-size:16px;font-weight:900;color:var(--accent);margin-top:0;max-width:39px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .userinfo{min-width:0;flex:1}.name-row{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap}.username{font-size:17px;font-weight:850;white-space:nowrap;overflow-wrap:normal;flex:0 0 auto}.meta{font-size:13px;color:var(--muted);margin-top:4px}.instance-display{font-size:15px;font-weight:400;color:#fff;margin:0 0 3px;letter-spacing:.2px}
 .detail-instance{display:block;font-size:16px;font-weight:400;color:#fff;white-space:nowrap;letter-spacing:.2px;margin:2px 0 0}.detail-profile-name{display:block}.instance-bottom{font-size:14px;margin:14px 2px 0;text-align:right}.profile-more{margin:10px 0 0}.profile-more-content{margin-top:12px}.library-toggle{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px;color:var(--ink)}.library-toggle summary{cursor:pointer;font-size:14px;font-weight:750;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.library-toggle summary::-webkit-details-marker{display:none}.library-toggle summary::after{content:"＋";font-size:18px;color:var(--accent)}.library-toggle[open] summary::after{content:"−"}
-.openbtn{background:var(--soft);color:var(--accent);padding:10px 13px;white-space:nowrap}.folderbtn{width:40px;height:40px;min-width:40px;padding:0!important;display:grid;place-items:center;white-space:nowrap;flex:0 0 40px;background:var(--soft);color:var(--accent);border:1px solid var(--line);border-radius:12px}.profile-rotation-btn{width:40px;height:40px;min-width:40px;padding:0!important;display:grid;place-items:center;flex:0 0 40px;background:var(--soft);color:var(--accent);border:1px solid var(--line);border-radius:12px;font-size:12px;font-weight:850;font-variant-numeric:tabular-nums;transition:border-color .15s ease,box-shadow .15s ease}.profile-rotation-btn.state-wait{border:2px solid #f3c969!important;box-shadow:0 0 0 1px #f3c96922}.profile-rotation-btn.state-ok{border:2px solid #48c99a!important;box-shadow:0 0 0 1px #48c99a22}.profile-rotation-btn.state-err{border:2px solid #ff6478!important;box-shadow:0 0 0 1px #ff647822}.profile-rotation-btn:disabled{opacity:1!important;filter:none!important;cursor:default}.profile-name-btn{appearance:none;border:0;background:transparent;color:inherit;padding:0;margin:0;font:inherit;font-weight:850;font-size:17px;text-align:left;white-space:nowrap;flex:0 0 auto;cursor:pointer}
+.openbtn{background:var(--soft);color:var(--accent);padding:10px 13px;white-space:nowrap}.folderbtn{width:40px;height:40px;min-width:40px;padding:0!important;display:grid;place-items:center;white-space:nowrap;flex:0 0 40px;background:var(--soft);color:var(--accent);border:1px solid var(--line);border-radius:12px}.profile-rotation-btn{width:40px;height:40px;min-width:40px;padding:0!important;display:grid;place-items:center;flex:0 0 40px;background:var(--soft);color:var(--accent);border:1px solid var(--line);border-radius:12px;font-size:12px;font-weight:850;font-variant-numeric:tabular-nums;transition:border-color .15s ease,box-shadow .15s ease}.profile-rotation-btn.state-wait{border:2px solid #f3c969!important;box-shadow:0 0 0 1px #f3c96922}.profile-rotation-btn.state-ok{border:2px solid #48c99a!important;box-shadow:0 0 0 1px #48c99a22}.profile-rotation-btn.state-err{border:2px solid #ff6478!important;box-shadow:0 0 0 1px #ff647822}.profile-rotation-btn:disabled{opacity:1!important;filter:none!important;cursor:default}.profile-rotation-btn.is-queued{background:#171b24!important;color:#687386!important;border-color:#343b49!important;box-shadow:none!important;opacity:.48!important}.profile-rotation-btn.is-active{background:#29233f!important}.profile-name-btn{appearance:none;border:0;background:transparent;color:inherit;padding:0;margin:0;font:inherit;font-weight:850;font-size:17px;text-align:left;white-space:nowrap;flex:0 0 auto;cursor:pointer}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:17px;font-size:13px}
 .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .panel.show{display:block}.panelhead{display:flex;align-items:center;gap:10px;margin-bottom:13px}
@@ -3174,16 +3174,14 @@ const DEFAULT_ROTATION_PROXIES = [
 let ROTATION_PROXIES=[];
 const MAX_PARALLEL_ROTATIONS=3;
 const rotationBusyIndexes=new Set();
-// Conserve le dernier message de chaque rotation lorsque renderRotation()
-// reconstruit les cartes (par exemple après la fin d'une requête).
-const rotationResponseStates=new Map();
-const rotationCooldownUntil=new Map();
+// Conserver le délai de sécurité de 20 secondes après chaque rotation.
 const ROTATION_COOLDOWN_MS=20000;
-
-function rotationSecondsLeft(url){
-  const until=rotationCooldownUntil.get(url)||0;
-  return Math.max(0,Math.ceil((until-Date.now())/1000));
-}
+const rotationCooldownUntil=new Map();
+const rotationCooldownProfiles=new Map(); // Seul le profil cliqué affiche le compte à rebours.
+// Chaque attribution identique (ex. M1) partage le même verrou réseau,
+// mais seul le bouton réellement cliqué affiche le chrono et l'animation.
+const rotationActiveProfiles=new Map();
+const rotationResponseStates=new Map();
 
 function assignedRotationIndex(profile){
   const assigned=String(profile?.rotation||'').trim().toLowerCase();
@@ -3195,7 +3193,19 @@ function rotateAssignedProfile(profileId){
   const profile=profiles.find(item=>String(item.id)===String(profileId));
   const index=assignedRotationIndex(profile);
   if(index<0){toast('Aucun lien de rotation correspondant à cette attribution.');return;}
-  rotateOneProxy(index);
+  rotateOneProxy(index,String(profileId));
+}
+
+function elapsedRotationTime(startedAt){
+  const total=Math.max(0,Math.floor((Date.now()-startedAt)/1000));
+  const minutes=String(Math.floor(total/60)).padStart(2,'0');
+  const seconds=String(total%60).padStart(2,'0');
+  return minutes+':'+seconds;
+}
+
+function rotationSecondsLeft(index){
+  const remaining=(rotationCooldownUntil.get(index)||0)-Date.now();
+  return Math.max(0,Math.ceil(remaining/1000));
 }
 
 function updateProfileRotationButtons(){
@@ -3203,30 +3213,60 @@ function updateProfileRotationButtons(){
     const profile=profiles.find(item=>String(item.id)===button.dataset.profileRotation);
     const index=assignedRotationIndex(profile);
     if(index<0){button.hidden=true;return;}
-    const url=ROTATION_PROXIES[index].url;
-    const seconds=rotationSecondsLeft(url);
-    if(seconds<=0)rotationCooldownUntil.delete(url);
-    const busy=rotationBusyIndexes.has(index);
+    button.hidden=false;
+
+    const profileId=String(profile.id);
+    const active=rotationActiveProfiles.get(index);
+    const isActive=!!active && active.profileId===profileId;
+    const isBusySibling=rotationBusyIndexes.has(index)&&!isActive;
+    const cooldown=rotationSecondsLeft(index);
+    const cooldownOwner=rotationCooldownProfiles.get(index);
+    const isCooldownOwner=cooldown>0 && (!cooldownOwner || cooldownOwner===profileId);
+    const isCooldownSibling=cooldown>0 && !!cooldownOwner && cooldownOwner!==profileId;
     const responseState=rotationResponseStates.get(index)?.state||'';
-    const state=busy?'wait':(seconds>0?responseState:'');
-    button.classList.remove('state-wait','state-ok','state-err');
-    if(state)button.classList.add('state-'+state);
-    button.textContent=busy?'…':(seconds>0?String(seconds):String(profile.rotation||'').trim().toUpperCase());
-    button.disabled=busy||seconds>0||rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS;
-    button.title=busy?'Rotation en cours':seconds>0?('Rotation — '+seconds):'Lancer la rotation '+(profile.rotation||'');
+
+    button.classList.remove('state-wait','state-ok','state-err','is-active','is-queued');
+    // La couleur liée au résultat reste visible pendant les 20 secondes,
+    // puis le contour revient à son apparence initiale.
+    if(cooldown>0 || rotationBusyIndexes.has(index)){
+      if(responseState==='wait')button.classList.add('state-wait');
+      else if(responseState==='ok')button.classList.add('state-ok');
+      else if(responseState==='err')button.classList.add('state-err');
+    }
+
+    if(isActive){
+      button.classList.add('is-active');
+      button.textContent='…';
+      button.disabled=true;
+      button.title='Rotation en cours';
+    }else if(isBusySibling || isCooldownSibling){
+      button.classList.add('is-queued');
+      button.textContent=String(profile.rotation||'').trim().toUpperCase();
+      button.disabled=true;
+      button.title='Bouton temporairement bloqué : rotation '+String(profile.rotation||'')+' en cours ou délai de sécurité';
+    }else if(isCooldownOwner){
+      button.textContent=String(cooldown);
+      button.disabled=true;
+      button.title='Délai de sécurité : '+cooldown+' seconde(s)';
+    }else{
+      if(cooldown===0 && cooldownOwner===profileId)rotationCooldownProfiles.delete(index);
+      button.textContent=String(profile.rotation||'').trim().toUpperCase();
+      button.disabled=rotationBusyIndexes.has(index) || cooldown>0;
+      button.title='Lancer la rotation '+(profile.rotation||'');
+    }
   });
 }
-
 function updateRotationCooldownButtons(){
+  for(const [index,until] of rotationCooldownUntil){
+    if(until<=Date.now())rotationCooldownProfiles.delete(index);
+  }
   updateProfileRotationButtons();
   document.querySelectorAll('#rotationList [data-rotation-url], #profileRotationList [data-rotation-url]').forEach(button=>{
     const index=Number(button.dataset.rotationIndex);
-    const url=button.dataset.rotationUrl;
-    const seconds=rotationSecondsLeft(url);
-    if(seconds<=0)rotationCooldownUntil.delete(url);
     const busy=rotationBusyIndexes.has(index);
-    button.disabled=busy||seconds>0||rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS;
-    button.textContent=busy?'…':(seconds>0?'⏳ '+seconds+'s':'🔄 ROTATE');
+    const cooldown=rotationSecondsLeft(index);
+    button.disabled=busy||cooldown>0;
+    button.textContent=busy?'…':(cooldown>0?String(cooldown):'🔄 ROTATE');
   });
 }
 
@@ -3295,9 +3335,8 @@ function renderRotation(targetId='rotationList', assignedName=null, prefix='main
     button.className='rotation-main small-btn';
     button.dataset.rotationIndex=String(index);
     button.dataset.rotationUrl=proxy.url;
-    const cooldown=rotationSecondsLeft(proxy.url);
-    button.textContent=rotationBusyIndexes.has(index)?'…':(cooldown>0?'⏳ '+cooldown+'s':'🔄 ROTATE');
-    button.disabled=rotationBusyIndexes.has(index) || cooldown>0 || rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS;
+    button.textContent=rotationBusyIndexes.has(index)?'…':'🔄 ROTATE';
+    button.disabled=rotationBusyIndexes.has(index) || rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS;
     button.addEventListener('click',()=>rotateOneProxy(index));
 
     const edit=document.createElement('button');
@@ -3395,19 +3434,21 @@ function setRotationResponse(index,message,state=''){
     box.className='rotation-response'+(state?' '+state:'');
     box.textContent=String(message ?? '');
   });
+  if(typeof updateProfileRotationButtons==='function')updateProfileRotationButtons();
 }
 
-async function rotateOneProxy(index){
+async function rotateOneProxy(index, profileId=null){
   const proxy=ROTATION_PROXIES[index];
   if(!proxy || !proxy.url)return;
   if(rotationBusyIndexes.has(index))return;
-  if(rotationSecondsLeft(proxy.url)>0)return;
   if(rotationBusyIndexes.size>=MAX_PARALLEL_ROTATIONS){
     toast('Maximum 3 rotations en même temps.');
     return;
   }
 
   rotationBusyIndexes.add(index);
+  if(profileId!==null)rotationActiveProfiles.set(index,{profileId:String(profileId),startedAt:Date.now()});
+  updateProfileRotationButtons();
   renderAllRotationViews();
   setRotationResponse(index,'Rotation en cours…','wait');
 
@@ -3432,7 +3473,11 @@ async function rotateOneProxy(index){
     setRotationResponse(index,'Connexion impossible. Vérifie le relais et le réseau.','err');
   }finally{
     rotationBusyIndexes.delete(index);
-    rotationCooldownUntil.set(proxy.url,Date.now()+ROTATION_COOLDOWN_MS);
+    rotationActiveProfiles.delete(index);
+    rotationCooldownUntil.set(index,Date.now()+ROTATION_COOLDOWN_MS);
+    if(profileId!==null)rotationCooldownProfiles.set(index,String(profileId));
+    else rotationCooldownProfiles.delete(index);
+    updateProfileRotationButtons();
     renderAllRotationViews();
     updateRotationCooldownButtons();
   }
