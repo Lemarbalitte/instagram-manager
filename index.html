@@ -2444,11 +2444,19 @@ function normalizeFollowPlan(value){
   return tokens.join('-');
 }
 
+function parseFollowerCount(value){
+  const raw=String(value??'').trim().toLowerCase().replace(/\s+/g,'').replace(',', '.');
+  if(!raw) return null;
+  // Accepte les nombres simples et les formats abrégés : 16.7k = 16 700.
+  const match=raw.match(/^(\d+(?:\.\d+)?)(k)?$/);
+  if(!match) return null;
+  const count=Number(match[1])*(match[2] ? 1000 : 1);
+  return Number.isFinite(count) && count>=0 ? count : null;
+}
+
 function planFromFollowerCount(value){
-  const raw=String(value??'').trim();
-  if(!raw) return '';
-  if(!/^\d+$/.test(raw)) return '';
-  const count=Number(raw);
+  const count=parseFollowerCount(value);
+  if(count===null) return '';
   if(count<=50) return '1r-1r';
   if(count<=100) return '1r-1r-1r';
   if(count<=200) return '2r-2r';
@@ -2571,7 +2579,7 @@ box.innerHTML=
 
 <div class="field">
 <div class="label">FOLLOWERS (NOMBRE)</div>
-<input class="editarea" id="edit_followers" type="number" min="0" value="${esc(p.followers||'')}">
+<input class="editarea" id="edit_followers" type="text" inputmode="decimal" placeholder="Ex. 200 ou 16.7k" value="${esc(p.followers||'')}">
 </div>
 
 <button class="primary" style="width:100%;margin-top:10px" onclick="saveProfileEdit()">
