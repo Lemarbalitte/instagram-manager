@@ -434,12 +434,35 @@ body.profile-open #detail .search{margin-bottom:8px!important}
     text-align:right;
     font-size:12.5px;
   }
-  .usercard .usercard-actions{
-    flex:0 0 calc(100% - 55px);
-    margin-left:55px;
-    margin-top:0;
+  /* Correction du débordement horizontal : la colonne droite garde sa largeur réelle,
+     et la zone texte prend uniquement l'espace restant. */
+  .usercard{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    flex-wrap:nowrap;
+    align-items:center;
+  }
+  .usercard .userinfo{
+    flex:1 1 0%;
+    width:0;
+    min-width:0;
+  }
+  .usercard .usercard-side{
+    flex:0 0 84px;
+    width:84px;
+    min-width:84px;
+    max-width:84px;
+  }
+  .usercard .usercard-side .usercard-actions{
+    display:flex;
+    flex:0 0 auto;
+    width:auto;
+    min-width:0;
+    margin:0;
     justify-content:flex-end;
     align-items:center;
+    gap:8px;
   }
 }
 </style>
