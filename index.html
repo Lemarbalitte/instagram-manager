@@ -22,7 +22,7 @@ input[type=file]{display:none}
 .list{display:grid;gap:10px}
 .usercard{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px #1b25400a;cursor:pointer}.usercard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .avatar{width:43px;height:43px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0}.avatar-button{padding:0;border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;background:var(--soft);color:var(--accent);font:inherit;flex-shrink:0}.avatar-button .avatar-letter{font-size:17px;font-weight:900}.avatar-button .avatar-instance{font-size:16px;font-weight:900;color:var(--accent);margin-top:0;max-width:39px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.userinfo{min-width:0;flex:1}.name-row{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap}.username{font-size:17px;font-weight:850;white-space:nowrap;overflow-wrap:normal;flex:0 0 auto}.meta{font-size:13px;color:var(--muted);margin-top:4px}.meta strong{font-weight:850;color:inherit}.meta-model{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.25}.new-account-badge{display:inline-flex;align-items:center;justify-content:center;margin-top:5px;padding:5px 11px;border:1px solid #35d98a;border-radius:7px;background:linear-gradient(135deg,#123b29,#185438);color:#a0ffca;font-family:inherit;font-size:11.5px;font-weight:900;letter-spacing:1.1px;line-height:1.35;text-shadow:0 0 7px rgba(91,255,155,.75);box-shadow:0 0 6px rgba(46,220,117,.45),0 0 13px rgba(46,220,117,.28)}.instance-display{font-size:15px;font-weight:400;color:#fff;margin:0 0 3px;letter-spacing:.2px}
+.userinfo{min-width:0;flex:1}.name-row{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap}.username{font-size:17px;font-weight:850;white-space:nowrap;overflow-wrap:normal;flex:0 0 auto}.meta{font-size:13px;color:var(--muted);margin-top:4px}.meta strong{font-weight:850;color:inherit}.meta-profile-row{display:flex;align-items:center;gap:14px;min-width:0;max-width:100%;margin-top:2px}.meta-model{font-size:12px;color:var(--muted);line-height:1.25;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;white-space:normal}.meta-followers-plan{font-size:12px;color:var(--muted);line-height:1.25;white-space:nowrap;flex:0 0 auto;font-weight:750;letter-spacing:.15px}.new-account-badge{display:inline-flex;align-items:center;justify-content:center;margin-top:5px;padding:4px 9px;border:1px solid #35d98a;border-radius:7px;background:linear-gradient(135deg,#123b29,#185438);color:#a0ffca;font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:.8px;line-height:1.35;text-shadow:0 0 7px rgba(91,255,155,.75);box-shadow:0 0 6px rgba(46,220,117,.45),0 0 13px rgba(46,220,117,.28)}.instance-display{font-size:15px;font-weight:400;color:#fff;margin:0 0 3px;letter-spacing:.2px}
 .detail-instance{display:block;font-size:16px;font-weight:400;color:#fff;white-space:nowrap;letter-spacing:.2px;margin:2px 0 0}.detail-profile-name{display:block}.instance-bottom{font-size:14px;margin:14px 2px 0;text-align:right}.profile-more{margin:10px 0 0}.profile-more-content{margin-top:12px}.library-toggle{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px;color:var(--ink)}.library-toggle summary{cursor:pointer;font-size:14px;font-weight:750;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.library-toggle summary::-webkit-details-marker{display:none}.library-toggle summary::after{content:"＋";font-size:18px;color:var(--accent)}.library-toggle[open] summary::after{content:"−"}
 .openbtn{background:var(--soft);color:var(--accent);padding:10px 13px;white-space:nowrap}.folderbtn{width:40px;height:40px;min-width:40px;padding:0!important;display:grid;place-items:center;white-space:nowrap;flex:0 0 40px;background:var(--soft);color:var(--accent);border:1px solid var(--line);border-radius:12px}.profile-rotation-btn{width:40px;height:40px;min-width:40px;padding:0!important;display:grid;place-items:center;flex:0 0 40px;background:var(--soft);color:var(--accent);border:1px solid var(--line);border-radius:12px;font-size:12px;font-weight:850;font-variant-numeric:tabular-nums;transition:border-color .15s ease,box-shadow .15s ease}.profile-rotation-btn.state-wait{border:2px solid #f3c969!important;box-shadow:0 0 0 1px #f3c96922}.profile-rotation-btn.state-ok{border:2px solid #48c99a!important;box-shadow:0 0 0 1px #48c99a22}.profile-rotation-btn.state-err{border:2px solid #ff6478!important;box-shadow:0 0 0 1px #ff647822}.profile-rotation-btn:disabled{opacity:1!important;filter:none!important;cursor:not-allowed}.profile-rotation-btn:disabled:not(.state-wait):not(.state-ok):not(.state-err){background:#777!important;color:#fff!important;border-color:#666!important;box-shadow:none!important;opacity:.48!important}.profile-rotation-btn:disabled.state-wait,.profile-rotation-btn:disabled.state-ok,.profile-rotation-btn:disabled.state-err{opacity:1!important}.profile-name-btn{appearance:none;border:0;background:transparent;color:inherit;padding:0;margin:0;font:inherit;font-weight:850;font-size:17px;text-align:left;white-space:nowrap;flex:0 0 auto;cursor:pointer}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:17px;font-size:13px}
@@ -1073,7 +1073,7 @@ const DEFAULT_CTAS=[
 
 // ===== GOOGLE SHEETS : synchronisation des profils et des bibliothèques =====
 const GOOGLE_SHEETS_URL='https://script.google.com/macros/s/AKfycbxop58b4LqMju27_vkt_cRRb_0wJ3cB6Cq-agdtPi5r3SxXSoR90aiqWwEgIHamFtQ/exec';
-const GOOGLE_SHEETS_API_VERSION='SYNC_FIX_2026_12_07_V5';
+const GOOGLE_SHEETS_API_VERSION='SYNC_FOLLOW_PLAN_2026_12_08_V2';
 const GOOGLE_KEY_STORE='instagram_google_sheets_key_v3';
 const DEVICE_STORE='instagram_device_space_v1';
 const DEFAULT_DEVICE_SPACES=['LDPlayer','iPhone X 64 Go','iPhone X 256 Go','Android'];
@@ -1214,7 +1214,7 @@ async function cloudPost(action,compteOrId){
     if(String(data.ID)!==String(payload.compte.ID)){
       throw new Error('ID renvoyé différent de celui envoyé : '+data.ID);
     }
-    const checks={MODEL:'MODEL',ROTATION:'ROTATION',FOLLOWERS:'FOLLOWERS'};
+    const checks={MODEL:'MODEL',ROTATION:'ROTATION',FOLLOW:'FOLLOW',FOLLOWERS:'FOLLOWERS'};
     Object.keys(checks).forEach(field=>{
       if(Object.prototype.hasOwnProperty.call(payload.compte,field) &&
          String(data.verification[field]??'')!==String(payload.compte[field]??'')){
@@ -1234,7 +1234,7 @@ function profileToCloud(p){
     'FULL NAME':p.fullname||'',
     BIO:p.bio||'',
     FOLLOW:p.follow||'',
-    FOLLOWERS:p.followers??'',
+    FOLLOWERS:p.followers||'',
     MODEL:p.model||'',
     LINK:p.link||'',
     'Folder Path':p.folderPath||'',
@@ -1251,8 +1251,8 @@ function cloudToProfile(row){
     password:String(row.PASSWORD||''),
     fullname:String(row['FULL NAME']||''),
     bio:String(row.BIO||''),
-    follow:String(row.FOLLOW||''),
-    followers:row.FOLLOWERS==null?'':String(row.FOLLOWERS),
+    follow:normalizeFollowPlan(row.FOLLOW||''),
+    followers:String(row.FOLLOWERS??''),
     model:String(row.MODEL||'').trim(),
     link:String(row.LINK||''),
     folderPath:String(row['Folder Path']||''),
@@ -1678,7 +1678,7 @@ list.innerHTML=found.map(p=>`
 <button type="button" class="username profile-name-btn" aria-label="Ouvrir le profil ${esc(p.user||'User sans nom')}" onclick="event.stopPropagation();openProfile('${esc(p.id)}')">${esc(p.user||'User sans nom')}</button>
 </div>
 ${String(p.followers||'').trim().toUpperCase()==='NEW' ? '<div class="new-account-badge">NEW</div>' : (p.followers !== undefined && p.followers !== null && String(p.followers).trim() !== '' ? `<div class="meta"><strong>${esc(p.followers)}</strong> followers</div>` : '')}
-${String(p.model||'').trim() ? `<div class="meta-model">${esc(p.model)}</div>` : ''}
+${(String(p.model||'').trim() || String(p.follow||'').trim()) ? `<div class="meta-profile-row">${String(p.model||'').trim() ? `<div class="meta-model">${esc(p.model)}</div>` : '<div class="meta-model"></div>'}${String(p.follow||'').trim() ? `<div class="meta-followers-plan">${esc(p.follow)}</div>` : ''}</div>` : ''}
 
 </div>
 ${String(p.rotation||'').trim() ? `<button class="profile-rotation-btn" type="button" data-profile-rotation="${esc(p.id)}" title="Lancer la rotation ${esc(p.rotation)}" aria-label="Lancer la rotation ${esc(p.rotation)} pour ${esc(p.user||'')}" onclick="event.stopPropagation();rotateAssignedProfile('${esc(p.id)}')">${esc(String(p.rotation).trim().toUpperCase())}</button>` : ''}
@@ -1716,7 +1716,7 @@ user:username,
 instanceNumber:'',
 followers:'',
 link:'https://fanslinky.com/'+cleanUsername,
-follow:'Follow @'+username
+follow:''
 };
 
 profiles.push(p);
@@ -2048,8 +2048,12 @@ async function editMoreField(key,label){
   const updated=prompt('Modifier le texte du '+label+' :',profile[key]||'');
   if(updated===null)return;
   let value=updated;
-  if(['user','fullname','instanceNumber'].includes(key)) value=value.trim();
-  if(key==='follow') value=formatFollow(value);
+  if(['user','fullname','instanceNumber','followers'].includes(key)) value=value.trim();
+  if(key==='follow') value=normalizeFollowPlan(value);
+  if(key==='followers'){
+    const generated=planFromFollowerCount(value);
+    if(generated) profile.follow=generated;
+  }
   profile[key]=value;
 
   // Sauvegarde locale immédiate, puis envoi direct du profil modifié.
@@ -2060,7 +2064,18 @@ async function editMoreField(key,label){
 
   try{
     if(!getCloudKey(false)) throw new Error('Clé API absente du navigateur. Relance la synchronisation et vérifie la clé.');
-    const payload=profileToCloud(profile);
+    // Pour FOLLOW et FOLLOWERS, envoyer uniquement les colonnes modifiées.
+    // Cela évite qu'une ancienne valeur locale de FOLLOWERS (ex. "2")
+    // bloque la sauvegarde de FOLLOW alors que la colonne FOLLOWERS n'a pas changé.
+    let payload;
+    if(key==='follow'){
+      payload={ID:String(profile.id||''),APPAREIL:profile.device||'LDPlayer',FOLLOW:normalizeFollowPlan(profile.follow||'')};
+    }else if(key==='followers'){
+      payload={ID:String(profile.id||''),APPAREIL:profile.device||'LDPlayer',FOLLOWERS:String(profile.followers??'')};
+      if(profile.follow) payload.FOLLOW=normalizeFollowPlan(profile.follow);
+    }else{
+      payload=profileToCloud(profile);
+    }
     const saved=await cloudPost('save',payload);
     if(!saved || !saved.ID || !saved.ligne) {
       throw new Error(
@@ -2419,21 +2434,27 @@ toast('Caption '+slot+' sélectionnée');
 }
 
 
-function formatFollow(value){
+function normalizeFollowPlan(value){
+  const raw=String(value??'').trim().toLowerCase();
+  if(!raw)return '';
+  // Accepte 2r2r2t, 2r 2r 2t ou 2r-2r-2t et uniformise en 2r-2r-2t.
+  const compact=raw.replace(/[\s,;|]+/g,'').replace(/-+/g,'');
+  const tokens=compact.match(/[0-9]+[rt]/g);
+  if(!tokens || tokens.join('')!==compact) return raw;
+  return tokens.join('-');
+}
 
-const raw=String(value||'').trim();
-
-if(!raw)return '';
-
-if(/^follow\s+/i.test(raw))
-return raw;
-
-const handle=raw.startsWith('@')
-?raw
-:'@'+raw.replace(/^@+/,' ');
-
-return 'Follow '+handle.replace(/\s+/g,'');
-
+function planFromFollowerCount(value){
+  const raw=String(value??'').trim();
+  if(!raw) return '';
+  if(!/^\d+$/.test(raw)) return '';
+  const count=Number(raw);
+  if(count<=50) return '1r-1r';
+  if(count<=100) return '1r-1r-1r';
+  if(count<=200) return '2r-2r';
+  if(count<=500) return '2r-2r-2t';
+  if(count<=2000) return '2r-2r-2r-2t-2t';
+  return '2r-2r-2r-2t-2t-2t-2t';
 }
 
 
@@ -2469,9 +2490,13 @@ p.instanceNumber=document.getElementById('edit_instance').value.trim();
 
 p.link=document.getElementById('edit_link').value;
 
-p.follow=formatFollow(
-document.getElementById('edit_follow').value
-);
+p.follow=normalizeFollowPlan(document.getElementById('edit_follow').value);
+const previousFollowers=String(p.followers??'');
+p.followers=document.getElementById('edit_followers').value.trim();
+if(p.followers!==previousFollowers){
+  const generatedPlan=planFromFollowerCount(p.followers);
+  if(generatedPlan) p.follow=generatedPlan;
+}
 
 p.password=document.getElementById('edit_password').value;
 
@@ -2542,6 +2567,11 @@ box.innerHTML=
 <div class="field">
 <div class="label">@FOLLOW</div>
 <textarea class="editarea" id="edit_follow">${esc(p.follow||'')}</textarea>
+</div>
+
+<div class="field">
+<div class="label">FOLLOWERS (NOMBRE)</div>
+<input class="editarea" id="edit_followers" type="number" min="0" value="${esc(p.followers||'')}">
 </div>
 
 <button class="primary" style="width:100%;margin-top:10px" onclick="saveProfileEdit()">
@@ -2634,7 +2664,7 @@ else if(n==='link')
 p.link=value;
 
 else if(n==='follow'||n==='followuser'||n==='atfollow')
-p.follow=formatFollow(value);
+p.follow=normalizeFollowPlan(value);
 
 else{
 
@@ -2667,9 +2697,6 @@ const cleanUsername = p.user
     .replace(/[._]/g, '');
 
 p.link = 'https://fanslinky.com/' + cleanUsername;
-
-if(!p.follow)
-p.follow='Follow @'+p.user.replace(/^@+/,'');
 
 return p;
 
