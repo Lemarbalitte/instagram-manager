@@ -1172,7 +1172,7 @@ const DEFAULT_CTAS=[
 
 // ===== GOOGLE SHEETS : synchronisation des profils et des bibliothèques =====
 const GOOGLE_SHEETS_URL='https://script.google.com/macros/s/AKfycbxop58b4LqMju27_vkt_cRRb_0wJ3cB6Cq-agdtPi5r3SxXSoR90aiqWwEgIHamFtQ/exec';
-const GOOGLE_SHEETS_API_VERSION='SYNC_FOLLOW_PLAN_2026_12_08_V2';
+const GOOGLE_SHEETS_API_VERSION='SYNC_FOLLOW_PLAN_2026_12_09_DELETE_VERIFY_V3';
 const GOOGLE_KEY_STORE='instagram_google_sheets_key_v3';
 const DEVICE_STORE='instagram_device_space_v1';
 const DEFAULT_DEVICE_SPACES=['LDPlayer','iPhone X 64 Go','iPhone X 256 Go','Android'];
@@ -1466,9 +1466,14 @@ async function syncNow(showPrompt=true){
   finally{cloudSyncBusy=false;}
 }
 async function cloudDeleteProfile(profileId){
-  if(!getCloudKey(false))return;
-  try{await cloudPost('delete',profileId);}
-  catch(error){cloudStatus('Suppression en ligne impossible : '+error.message,'err');}
+  if(!getCloudKey(false)) throw new Error('Clé Google Sheets absente : suppression annulée, le profil reste intact.');
+  const result=await cloudPost('delete',profileId);
+  if(!result || result.success!==true) throw new Error('Google Sheets n’a pas confirmé la suppression.');
+  // Do not trust an Apps Script success flag alone: verify the ID is truly absent.
+  const check=await cloudGet();
+  const stillThere=(check.comptes||[]).some(row=>String(row.ID||'')===String(profileId));
+  if(stillThere) throw new Error('Apps Script répond succès, mais l’ID existe encore dans Google Sheets. Vérifie/déploie la fonction delete de ton Apps Script.');
+  return result;
 }
 
 let profiles=[];
@@ -2774,26 +2779,42 @@ block:'start'
 }
 
 
-function deleteCurrent(){
-
-if(!confirm('Supprimer ce profil ?'))
-return;
-
-cloudDeleteProfile(currentId);
-profiles=profiles.filter(p=>p.id!==currentId);
-
-save();
-
-delete captionShown[currentId];
-delete captionNextIndex[currentId];
-delete ctaShown[currentId];
-delete descriptionShown[currentId];
-delete descriptionIndex[currentId];
-
-currentId=null;
-
-goHome();
-
+async function deleteCurrent(){
+  const profile=profiles.find(p=>String(p.id)===String(currentId));
+  if(!profile){toast('Profil introuvable.');return;}
+  const folder=String(profile.folderPath||'').trim();
+  const message='Supprimer le profil « '+(profile.user||profile.id)+' » de Google Sheets et du dashboard ?'+
+    (folder?'\n\nLe relais Windows demandera ensuite confirmation avant de déplacer ce dossier exact vers la Corbeille :\n'+folder:'\n\nAucun Folder Path n’est associé à ce profil.');
+  if(!confirm(message))return;
+  const deletingId=String(profile.id);
+  try{
+    await cloudDeleteProfile(deletingId); // cloud confirmé avant de retirer le cache local
+  }catch(error){
+    alert('Suppression interrompue : '+error.message+'\nLe profil n’a pas été retiré du dashboard.');
+    return;
+  }
+  let folderOutcome='';
+  if(folder){
+    try{
+      const relay=await fetch(MEDIA_CLEANUP_API.replace(/\/$/,'')+'/profile/delete-folder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:deletingId,path:folder})});
+      const relayData=await relay.json().catch(()=>({error:'Réponse relais illisible'}));
+      if(!relay.ok) throw new Error(relayData.error||('HTTP '+relay.status));
+      folderOutcome=relayData.confirmed?'Dossier envoyé vers la Corbeille Windows.':'Dossier conservé (refus dans la boîte Windows).';
+    }catch(folderError){
+      alert('Le profil a été supprimé de Google Sheets, mais le dossier n’a pas été supprimé.\n'+folderError.message+'\nChemin : '+folder);
+      folderOutcome='Dossier non supprimé : '+folderError.message;
+    }
+  }
+  profiles=profiles.filter(p=>String(p.id)!==deletingId);
+  save();
+  delete captionShown[deletingId];
+  delete captionNextIndex[deletingId];
+  delete ctaShown[deletingId];
+  delete descriptionShown[deletingId];
+  delete descriptionIndex[deletingId];
+  currentId=null;
+  goHome();
+  toast('Profil supprimé. '+folderOutcome);
 }
 
 
@@ -3208,44 +3229,28 @@ toast('Sauvegarde téléchargée');
 }
 
 
-function deleteAll(){
-
-if(!profiles.length){
-
-toast('La liste est déjà vide');
-
-return;
-
+async function deleteAll(){
+  const targets=profiles.filter(p=>selectedDevice==='ALL'||(p.device||'LDPlayer')===selectedDevice);
+  if(!targets.length){toast('La liste est déjà vide');return;}
+  const scope=selectedDevice==='ALL'?'TOUS les profils':'les profils de l’espace « '+selectedDevice+' »';
+  if(!confirm('ATTENTION : supprimer '+scope+' de Google Sheets et du dashboard ?\n\nPour chaque Folder Path associé, le relais affichera ensuite une confirmation Windows distincte avant mise en Corbeille.'))return;
+  const removedIds=[];
+  for(const profile of targets){
+    try{await cloudDeleteProfile(String(profile.id));removedIds.push(String(profile.id));}
+    catch(error){
+      alert('Arrêt de la suppression groupée. '+removedIds.length+' profil(s) supprimé(s) en ligne ; le reste est conservé.\nErreur : '+error.message);
+      break;
+    }
+  }
+  if(!removedIds.length)return;
+  profiles=profiles.filter(p=>!removedIds.includes(String(p.id)));
+  save();
+  currentId=null;
+  document.getElementById('detail').classList.remove('show');
+  document.getElementById('home').style.display='block';
+  renderList();
+  toast(removedIds.length+' profil(s) supprimé(s) de Google Sheets');
 }
-
-if(!confirm(
-'ATTENTION : supprimer TOUS les profils ? Les CTA et captions communes seront conservées.'
-))
-
-return;
-
-const idsToDelete=profiles.filter(p=>selectedDevice==='ALL'||(p.device||'LDPlayer')===selectedDevice).map(p=>p.id);
-idsToDelete.forEach(cloudDeleteProfile);
-profiles=selectedDevice==='ALL'?[]:profiles.filter(p=>(p.device||'LDPlayer')!==selectedDevice);
-
-save();
-
-currentId=null;
-
-document.getElementById(
-'detail'
-).classList.remove('show');
-
-document.getElementById(
-'home'
-).style.display='block';
-
-renderList();
-
-toast('Tous les profils ont été supprimés');
-
-}
-
 
 function initSettings(){
 
