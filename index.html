@@ -50,7 +50,7 @@ input[type=file]{display:none}
 .editarea{width:100%;min-height:45px;border:1px solid #394255;border-radius:9px;padding:9px;font:inherit;font-size:14px;resize:vertical;background:#0d121b;color:var(--ink)}
 .editactions{display:flex;gap:8px;margin-top:12px}.editactions button{flex:1}
 .danger{background:#3a2027;color:#ff9eaa;border:1px solid #63313b}.footer{text-align:center;color:#9aa1b1;font-size:10px;margin-top:20px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#30394b;color:white;padding:11px 16px;border-radius:30px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#30394b;color:white;padding:11px 16px;border-radius:30px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1}.toast.success{background:#16803c;color:#fff}
 @media(max-width:520px){
   .usercard{flex-wrap:wrap;align-items:flex-start;gap:10px;padding:13px}
   .usercard .userinfo{flex:1 1 calc(100% - 55px);min-width:0}
@@ -1601,10 +1601,11 @@ return s
 
 /* Affichage des notifications */
 let toastTimer;
-function toast(message){
+function toast(message, type=''){
   const element = document.getElementById('toastMessage');
   if(!element) return;
   element.textContent = String(message ?? '');
+  element.classList.toggle('success', type==='success');
   element.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
@@ -1904,25 +1905,37 @@ document.getElementById('detailTitle').innerHTML=
 async function launchLdPlayer(pid){
   const p=profiles.find(x=>String(x.id)===String(pid));
   if(!p)return;
-  const index=String(p.index||'').trim();
-  if(!/^\d+$/.test(index) || index.length>6){
-    toast('Index LDPlayer absent ou invalide dans Google Sheets.');
+  const rawIndex=p.index===undefined||p.index===null?'':String(p.index).trim();
+  if(rawIndex===''){
+    toast('Impossible : aucun index.');
     return;
   }
+  if(!/^\d+$/.test(rawIndex) || rawIndex.length>6){
+    toast('Index LDPlayer invalide. Vérifiez la valeur dans Google Sheets.');
+    return;
+  }
+  toast('Lancement ...');
   try{
     const response=await fetch(MEDIA_CLEANUP_API.replace(/\/$/,'')+'/ldplayer/launch',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({id:String(p.id)})
     });
-    const data=await response.json().catch(()=>({error:'Réponse du relais illisible.'}));
-    if(!response.ok)throw new Error(data.error||('Erreur HTTP '+response.status));
-    toast(data.message||('LDPlayer index '+index+' lancé.'));
+    const data=await response.json().catch(()=>({error:''}));
+    if(!response.ok){
+      const message=String(data.error||'');
+      if(/INDEX absent|INDEX invalide|index.*(absent|invalide)/i.test(message)){
+        toast('Index LDPlayer invalide. Vérifiez la valeur dans Google Sheets.');
+      }else{
+        toast('Service indisponible. Vérifiez le relais.');
+      }
+      return;
+    }
+    // Aucun message de réussite, selon la préférence de l'utilisateur.
   }catch(error){
-    alert('Impossible de lancer LDPlayer. Vérifie que le relais Python mis à jour est lancé.\\n'+error.message);
+    toast('Service indisponible. Vérifiez le relais.');
   }
 }
-
 async function openProfileFolder(pid){
   const p=profiles.find(x=>String(x.id)===String(pid));
   const folderPath=String(p?.folderPath||'').trim();
@@ -2210,7 +2223,7 @@ async function editMoreField(key,label){
     if(String(saved.ID)!==String(payload.ID)) throw new Error('ID renvoyé différent de celui du profil : '+saved.ID);
     const confirmation=label+' envoyé — ligne '+saved.ligne+' — ID '+saved.ID;
     cloudStatus(confirmation,'ok');
-    toast(confirmation);
+    toast('Successfully 🟢','success');
   }catch(error){
     cloudStatus('Échec de sauvegarde '+label+' : '+error.message,'err');
     toast('Échec Google Sheets : '+error.message);
