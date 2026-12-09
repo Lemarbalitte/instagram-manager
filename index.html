@@ -1184,7 +1184,7 @@ const DEFAULT_CTAS=[
 
 // ===== GOOGLE SHEETS : synchronisation des profils et des bibliothèques =====
 const GOOGLE_SHEETS_URL='https://script.google.com/macros/s/AKfycbxop58b4LqMju27_vkt_cRRb_0wJ3cB6Cq-agdtPi5r3SxXSoR90aiqWwEgIHamFtQ/exec';
-const GOOGLE_SHEETS_API_VERSION='SYNC_LDPLAYER_VISITED_2026_12_09_V1';
+const GOOGLE_SHEETS_API_VERSION='SYNC_LDPLAYER_VISITED_2026_12_09_V2';
 const GOOGLE_KEY_STORE='instagram_google_sheets_key_v3';
 const DEVICE_STORE='instagram_device_space_v1';
 const DEFAULT_DEVICE_SPACES=['LDPlayer','iPhone X 64 Go','iPhone X 256 Go','Android'];
@@ -1362,6 +1362,20 @@ function profileToCloud(p){
     ...(Object.prototype.hasOwnProperty.call(p,'rotation') ? {ROTATION:String(p.rotation||'')} : {})
   };
 }
+function normalizeLdPlayerVisitedDate(value){
+  const raw=String(value??'').trim();
+  if(!raw)return '';
+  // Accepte le format date simple et les dates ISO renvoyées par Google Sheets.
+  const direct=raw.match(/^(\d{4}-\d{2}-\d{2})/);
+  if(direct)return direct[1];
+  const parsed=new Date(raw);
+  if(!Number.isNaN(parsed.getTime())){
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Indian/Antananarivo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(parsed);
+    const values={};parts.forEach(part=>{if(part.type!=='literal')values[part.type]=part.value;});
+    return values.year+'-'+values.month+'-'+values.day;
+  }
+  return '';
+}
 function cloudToProfile(row){
   return {
     id:String(row.ID||id()),
@@ -1378,7 +1392,7 @@ function cloudToProfile(row){
     index:String(row.INDEX??''),
     instanceNumber:String(row.STATUT||''),
     rotation:String(row.ROTATION||'').trim(),
-    ldplayerVisitedDate:String(row.LDPLAYER_VISITED_DATE||'').trim()
+    ldplayerVisitedDate:normalizeLdPlayerVisitedDate(row.LDPLAYER_VISITED_DATE)
   };
 }
 function globalSettingsPayload(){
