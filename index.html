@@ -468,6 +468,11 @@ body.profile-open #detail .search{margin-bottom:8px!important}
     gap:8px;
   }
 }
+
+/* Indicateur d’état : seul le bouton de l’instance confirmée active clignote. */
+.ldplayer-launch-btn.ldplayer-running{position:relative;z-index:1;animation:ldplayer-active-glow 1.15s ease-in-out infinite;}
+@keyframes ldplayer-active-glow{0%,100%{box-shadow:0 0 0 1px #ffd43b,0 0 7px 2px rgba(255,212,59,.35)}50%{box-shadow:0 0 0 2px #ffcf00,0 0 14px 5px rgba(255,212,59,.85)}}
+
 </style>
 </head>
 
@@ -1782,7 +1787,7 @@ ${String(p.model||'').trim() ? `<div class="meta-profile-row"><div class="meta-m
 ${String(p.follow||'').trim() ? `<div class="meta-followers-plan">${esc(p.follow)}</div>` : '<div class="meta-followers-plan"></div>'}
 <div class="usercard-actions">
 ${String(p.rotation||'').trim() ? `<button class="profile-rotation-btn" type="button" data-profile-rotation="${esc(p.id)}" title="Lancer la rotation ${esc(p.rotation)}" aria-label="Lancer la rotation ${esc(p.rotation)} pour ${esc(p.user||'')}" onclick="event.stopPropagation();rotateAssignedProfile('${esc(p.id)}')">${esc(String(p.rotation).trim().toUpperCase())}</button>` : ''}
-${/^\d+$/.test(String(p.index??'').trim()) ? `<button class="profile-rotation-btn ldplayer-launch-btn" type="button" title="Lancer LDPlayer index ${esc(p.index||'')}" aria-label="Lancer LDPlayer index ${esc(p.index||'')}" onclick="event.stopPropagation();launchLdPlayer('${esc(p.id)}')"><img class="ldplayer-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAADHUlEQVR4nO2YT0gUURzHZ/+05upqiytum67Z5r43QZc8RId0bd0OBUJSdqqgkCDsFlhdDDuUUBEIlmtH8xJFKgQd8h+R+0ai8JAdIqprVMh6qugXv9lW3X1jOzO7zqwwP/iyO2/em/l+3vzeezNPEKywwgorNk1Agh4GiQwDo++BkWWQKBREjCwDo4sgkTjM01jhjUuEgERmC2Y4p8gMMBoukHnaAoz8MM48TUN8ByY259/zppinqxBzYqN+AEanzDNPV9JJn/l5GjPfPE2JiVHtABJ5oPeGyzNheHa3Doau+OFmd7X8i8dYrg+ADmkHwKlS443ejOyEYxEPbHXZAC+RrdISG3S0euDtwwatAIs6AEhS7Q1+viJw4bgX7HbetJKwXnenV26nDoAktQNoSJdIk1uV8WxFmtyq02pDAP4wCp1tHl3m0+po9cjXMQXg3mX/usbqarbAufZt0HO6Cs62V8rH69WNX/UbD4CP3l/l5MyUuGwwcKkGfs1l5jceYzmez26z3efMmUoFBxjpCygOzvHbtVzdx/07Vv6P3apVHOyj1wPGApyI8rl/5mglV6+3ywf9F6szyk4dqeTanoxVGAsQDro4Ey+H6znz2NtfJkIZ5bPxINeW1LuMBSh32zkTa/MYzWefv9blk88lp8PcuXK33VgApdlEjXnU7wTf3mEXigcgrQ9PQpx51KexVLmwRoFqZ/EB9J33ceZRgz38+nFgb2nxATy6sTp9prU0FYagn1/UehVANxRAj9B8bH8ZZ95mE2BhtKE4AXDAfh4PyWmj1POCIMhrioonblwKrffOoySvxwEfn4Y2J4DTYYPnA3WqnmTRAVSU2WHiDv/eZAjAi8GgbgAcsJjzatIG8gL4zydlyz63agBcYXGRwnkep8pcsw0oa8mQj/oN1DvtALiJa75xkMXofR0AYpvpxqV/SoQPaQZIQdBJ080zMq3LfAqgcRcw+tU8APINXu/ZrRtAhmBis7xLbIb5hHgwL/MrEHNio8E71ZN597wiCBOjuNGK05qWrUcVeZ5MXZMO6R6wVlhhhRWCGfEXFAsxKEzzu/0AAAAASUVORK5CYII=" alt="LDPlayer"></button>` : ''}
+${/^\d+$/.test(String(p.index??'').trim()) ? `<button class="profile-rotation-btn ldplayer-launch-btn" data-ld-index="${esc(String(p.index??'').trim())}" type="button" title="Basculer LDPlayer index ${esc(p.index??'')}" aria-label="Basculer LDPlayer index ${esc(p.index??'')}" onclick="event.stopPropagation();toggleLdPlayer('${esc(p.id)}')"><img class="ldplayer-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAADHUlEQVR4nO2YT0gUURzHZ/+05upqiytum67Z5r43QZc8RId0bd0OBUJSdqqgkCDsFlhdDDuUUBEIlmtH8xJFKgQd8h+R+0ai8JAdIqprVMh6qugXv9lW3X1jOzO7zqwwP/iyO2/em/l+3vzeezNPEKywwgorNk1Agh4GiQwDo++BkWWQKBREjCwDo4sgkTjM01jhjUuEgERmC2Y4p8gMMBoukHnaAoz8MM48TUN8ByY259/zppinqxBzYqN+AEanzDNPV9JJn/l5GjPfPE2JiVHtABJ5oPeGyzNheHa3Doau+OFmd7X8i8dYrg+ADmkHwKlS443ejOyEYxEPbHXZAC+RrdISG3S0euDtwwatAIs6AEhS7Q1+viJw4bgX7HbetJKwXnenV26nDoAktQNoSJdIk1uV8WxFmtyq02pDAP4wCp1tHl3m0+po9cjXMQXg3mX/usbqarbAufZt0HO6Cs62V8rH69WNX/UbD4CP3l/l5MyUuGwwcKkGfs1l5jceYzmez26z3efMmUoFBxjpCygOzvHbtVzdx/07Vv6P3apVHOyj1wPGApyI8rl/5mglV6+3ywf9F6szyk4dqeTanoxVGAsQDro4Ey+H6znz2NtfJkIZ5bPxINeW1LuMBSh32zkTa/MYzWefv9blk88lp8PcuXK33VgApdlEjXnU7wTf3mEXigcgrQ9PQpx51KexVLmwRoFqZ/EB9J33ceZRgz38+nFgb2nxATy6sTp9prU0FYagn1/UehVANxRAj9B8bH8ZZ95mE2BhtKE4AXDAfh4PyWmj1POCIMhrioonblwKrffOoySvxwEfn4Y2J4DTYYPnA3WqnmTRAVSU2WHiDv/eZAjAi8GgbgAcsJjzatIG8gL4zydlyz63agBcYXGRwnkep8pcsw0oa8mQj/oN1DvtALiJa75xkMXofR0AYpvpxqV/SoQPaQZIQdBJ080zMq3LfAqgcRcw+tU8APINXu/ZrRtAhmBis7xLbIb5hHgwL/MrEHNio8E71ZN597wiCBOjuNGK05qWrUcVeZ5MXZMO6R6wVlhhhRWCGfEXFAsxKEzzu/0AAAAASUVORK5CYII=" alt="LDPlayer"></button>` : ''}
 <button class="folderbtn" type="button" title="Ouvrir le dossier Windows" aria-label="Ouvrir le dossier de ${esc(p.user||'')}" onclick="event.stopPropagation();openProfileFolder('${esc(p.id)}')">📁</button>
 </div>
 </div>
@@ -1791,6 +1796,7 @@ ${/^\d+$/.test(String(p.index??'').trim()) ? `<button class="profile-rotation-bt
 
 `).join('');
 if(typeof updateProfileRotationButtons==='function')updateProfileRotationButtons();
+refreshLdPlayerStatus();
 
 }
 
@@ -1902,7 +1908,38 @@ document.getElementById('detailTitle').innerHTML=
 }
 
 
-async function launchLdPlayer(pid){
+let ldPlayerStatusBusy=false;
+let ldPlayerStatusTimerStarted=false;
+async function refreshLdPlayerStatus(){
+  if(typeof MEDIA_CLEANUP_API==='undefined' || ldPlayerStatusBusy || document.hidden)return;
+  const buttons=[...document.querySelectorAll('.ldplayer-launch-btn[data-ld-index]')];
+  if(!buttons.length)return;
+  const indexes=[...new Set(buttons.map(b=>b.dataset.ldIndex).filter(v=>/^\d+$/.test(v)))];
+  if(!indexes.length)return;
+  ldPlayerStatusBusy=true;
+  try{
+    const url=MEDIA_CLEANUP_API.replace(/\/$/,'')+'/ldplayer/status?indexes='+encodeURIComponent(indexes.join(','));
+    const response=await fetch(url,{cache:'no-store'});
+    if(!response.ok)return;
+    const data=await response.json();
+    if(!data || data.ok!==true || !data.status)return;
+    buttons.forEach(button=>{
+      const running=data.status[button.dataset.ldIndex]===true;
+      button.classList.toggle('ldplayer-running',running);
+      if(running){button.title='Instance LDPlayer '+button.dataset.ldIndex+' ouverte';button.setAttribute('aria-label','Instance LDPlayer '+button.dataset.ldIndex+' ouverte');}
+      else{button.title='Lancer LDPlayer index '+button.dataset.ldIndex;button.setAttribute('aria-label','Lancer LDPlayer index '+button.dataset.ldIndex);}
+    });
+  }catch(_error){
+    // État inconnu : on retire l’animation plutôt que d’afficher un faux état actif.
+    buttons.forEach(button=>button.classList.remove('ldplayer-running'));
+  }finally{ldPlayerStatusBusy=false;}
+}
+if(!ldPlayerStatusTimerStarted){
+  ldPlayerStatusTimerStarted=true;
+  setInterval(()=>{if(!document.hidden)refreshLdPlayerStatus();},5000);
+}
+
+async function toggleLdPlayer(pid){
   const p=profiles.find(x=>String(x.id)===String(pid));
   if(!p)return;
   const rawIndex=p.index===undefined||p.index===null?'':String(p.index).trim();
@@ -1914,9 +1951,9 @@ async function launchLdPlayer(pid){
     toast('Index LDPlayer invalide. Vérifiez la valeur dans Google Sheets.');
     return;
   }
-  toast('Lancement ...');
+  toast('Vérification de l’instance ...');
   try{
-    const response=await fetch(MEDIA_CLEANUP_API.replace(/\/$/,'')+'/ldplayer/launch',{
+    const response=await fetch(MEDIA_CLEANUP_API.replace(/\/$/,'')+'/ldplayer/toggle',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({id:String(p.id)})
@@ -1931,7 +1968,8 @@ async function launchLdPlayer(pid){
       }
       return;
     }
-    // Aucun message de réussite, selon la préférence de l'utilisateur.
+    toast(data.action==='closed'?'Instance fermée.':'Instance lancée.');
+    setTimeout(refreshLdPlayerStatus,1200);
   }catch(error){
     toast('Service indisponible. Vérifiez le relais.');
   }
