@@ -44,7 +44,7 @@ input[type=file]{display:none}
 .caption-value{position:relative;cursor:pointer;user-select:none;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
 .caption-value.copied-field{background:#145b3c!important;border-color:#35b879!important;color:#f0fff7!important;box-shadow:0 0 0 2px #35b87930}
 .caption-change-all{padding:7px 10px;background:#203c34;color:#65e0a5;font-size:11px;border:1px solid #28694d}
-.caption-change-row{display:flex;justify-content:center;margin:2px 0 12px}
+.caption-change-row{display:flex;justify-content:center;gap:8px;margin:2px 0 12px;flex-wrap:wrap}
 .caption-hint{font-size:10px;color:var(--muted);margin:5px 1px 0}
 
 .editarea{width:100%;min-height:45px;border:1px solid #394255;border-radius:9px;padding:9px;font:inherit;font-size:14px;resize:vertical;background:#0d121b;color:var(--ink)}
@@ -1621,6 +1621,8 @@ document.getElementById('captionSettings').value=globalCaptions.join('\n\n');
 let currentId=null;
 
 const ctaShown={};
+// Index CTA par profil : les textes en double gardent leur position propre.
+const ctaIndex={};
 const captionShown={};
 const descriptionShown={};
 // Index dédié pour garder une navigation strictement séquentielle par profil.
@@ -1629,8 +1631,9 @@ const descriptionIndex={};
 const ctaHistory={};
 const captionHistory={};
 const descriptionHistory={};
-// Prochain index de caption à utiliser pour chaque profil (rotation séquentielle).
+// Index indépendant pour le chargement groupé des captions par paquets de trois.
 const captionNextIndex={};
+const captionBatchIndex={};
 
 /* Utilitaires indispensables */
 function esc(value){
@@ -1689,19 +1692,17 @@ const shown = isDescription ? descriptionShown : ctaShown;
 const current = shown[currentId] || '';
 if(!list.length) return toast(isDescription ? 'Ajoute des descriptions sur la page d’accueil' : 'Ajoute des CTA sur la page d’accueil');
 
-// Utilise un index mémorisé par profil : aucun tirage aléatoire et aucun retour en boucle.
-let index = isDescription ? descriptionIndex[currentId] : list.indexOf(current);
+// La position est suivie séparément du texte : les CTA identiques ne provoquent
+// plus de retour prématuré au premier doublon. La liste complète défile en boucle.
+let index = isDescription ? descriptionIndex[currentId] : ctaIndex[currentId];
 if(!Number.isInteger(index) || list[index] !== current){
   index = list.indexOf(current);
   if(index < 0) index = direction > 0 ? 0 : list.length - 1;
 }
-const nextIndex = index + (direction > 0 ? 1 : -1);
-if(nextIndex < 0 || nextIndex >= list.length){
-  toast(nextIndex < 0 ? 'Tu es déjà sur la première description' : 'Tu es déjà sur la dernière description');
-  return;
-}
+const nextIndex = (index + (direction > 0 ? 1 : -1) + list.length) % list.length;
 shown[currentId] = list[nextIndex];
 if(isDescription) descriptionIndex[currentId] = nextIndex;
+else ctaIndex[currentId] = nextIndex;
 renderFields();
 }
 
@@ -1887,12 +1888,16 @@ globalCTAs=[...DEFAULT_CTAS];
 
 if(!ctaShown[currentId])
 ctaShown[currentId]=globalCTAs[0]||'';
+if(!Number.isInteger(ctaIndex[currentId]) || globalCTAs[ctaIndex[currentId]] !== ctaShown[currentId]){
+  ctaIndex[currentId]=Math.max(0,globalCTAs.indexOf(ctaShown[currentId]));
+}
 
 
 if(!captionShown[currentId]){
 
 captionShown[currentId]={1:'',2:'',3:''};
 captionNextIndex[currentId]=0;
+captionBatchIndex[currentId]=0;
 
 [1,2,3].forEach(slot=>{
   const candidate=globalCaptions.find((caption,index)=>
@@ -1908,6 +1913,7 @@ captionNextIndex[currentId]=0;
 
 }else{
   captionShown[currentId][3]=captionShown[currentId][3]||'';
+  if(!Number.isInteger(captionBatchIndex[currentId])) captionBatchIndex[currentId]=0;
   if(!Number.isInteger(captionNextIndex[currentId])){
     const used=Object.values(captionShown[currentId]).filter(Boolean);
     const lastIndex=Math.max(-1,...used.map(value=>globalCaptions.indexOf(value)));
@@ -2185,23 +2191,39 @@ toast('Aucune caption précédente disponible sans doublon');
 function advanceAllCaptions(){
 if(globalCaptions.length<3)
 return toast('Il faut au moins 3 captions différentes');
-const start=Number.isInteger(captionNextIndex[currentId]) ? captionNextIndex[currentId] : 0;
-let chosen=[];
-let indexes=[];
+
+const start=((Number.isInteger(captionBatchIndex[currentId]) ? captionBatchIndex[currentId] : 0) % globalCaptions.length + globalCaptions.length) % globalCaptions.length;
+const chosen=[];
+const indexes=[];
 for(let step=0;step<globalCaptions.length && chosen.length<3;step++){
   const index=(start+step)%globalCaptions.length;
-  const candidate=globalCaptions[index];
-  if(!chosen.includes(candidate)){
+  const candidate=String(globalCaptions[index]||'').trim();
+  if(candidate && !chosen.includes(candidate)){
     chosen.push(candidate);
     indexes.push(index);
   }
 }
 if(chosen.length<3)
 return toast('Ajoute au moins 3 captions différentes');
+
 captionShown[currentId][1]=chosen[0];
 captionShown[currentId][2]=chosen[1];
 captionShown[currentId][3]=chosen[2];
-captionNextIndex[currentId]=(indexes[2]+1)%globalCaptions.length;
+captionBatchIndex[currentId]=(indexes[2]+1)%globalCaptions.length;
+renderFields();
+}
+
+function randomAllCaptions(){
+const uniques=[...new Set(globalCaptions.map(value=>String(value||'').trim()).filter(Boolean))];
+if(uniques.length<3)
+return toast('Ajoute au moins 3 captions différentes');
+for(let i=uniques.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [uniques[i],uniques[j]]=[uniques[j],uniques[i]];
+}
+captionShown[currentId][1]=uniques[0];
+captionShown[currentId][2]=uniques[1];
+captionShown[currentId][3]=uniques[2];
 renderFields();
 }
 
@@ -2415,7 +2437,7 @@ captionSlotHTML(2)
 +
 captionSlotHTML(3)
 +
-`<div class="caption-change-row"><button class="caption-change-all" onclick="advanceAllCaptions()">🔍 Changer </button></div>`
+''
 +
  descriptionHTML()
 +
@@ -3160,8 +3182,12 @@ saveCTAs();
 
 Object.keys(ctaShown).forEach(k=>{
 
-if(!globalCTAs.includes(ctaShown[k]))
+if(!globalCTAs.includes(ctaShown[k])){
 ctaShown[k]=globalCTAs[0];
+ctaIndex[k]=0;
+}else if(!Number.isInteger(ctaIndex[k]) || globalCTAs[ctaIndex[k]]!==ctaShown[k]){
+ctaIndex[k]=globalCTAs.indexOf(ctaShown[k]);
+}
 
 });
 
@@ -3389,11 +3415,20 @@ if(getCloudKey(false)){
 
 <!-- BOUTON RETOUR FLOTTANT -->
 <style>
-#floatingBackButton{
+#profileFloatingActions{
+  display:flex;
   position:fixed;
   right:12px;
   bottom:12px;
   z-index:9999;
+  flex-direction:column;
+  align-items:stretch;
+  gap:7px;
+}
+#profileFloatingActions button[data-profile-only]{display:none}
+body.profile-open #profileFloatingActions button[data-profile-only]{display:block}
+#profileFloatingActions button{
+  min-width:88px;
   border:1px solid #514477;
   border-radius:12px;
   padding:11px 15px;
@@ -3403,7 +3438,7 @@ if(getCloudKey(false)){
   font:700 13px system-ui,sans-serif;
   cursor:pointer;
 }
-#floatingBackButton:active{transform:scale(.97)}
+#profileFloatingActions button:active{transform:scale(.97)}
 
 .more-field-value{cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
 .more-field-value:hover{border-color:#a18aff}
@@ -3420,7 +3455,11 @@ if(getCloudKey(false)){
 }
 </style>
 
-<button id="floatingBackButton" type="button" onclick="navigateBack()">Retour</button>
+<div id="profileFloatingActions" aria-label="Actions du profil">
+  <button type="button" data-profile-only onclick="advanceAllCaptions()">Next</button>
+  <button type="button" data-profile-only onclick="randomAllCaptions()">Random</button>
+  <button type="button" onclick="navigateBack()">Retour</button>
+</div>
 
 <script>
 function navigateBack(){
