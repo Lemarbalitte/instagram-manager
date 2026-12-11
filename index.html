@@ -2144,7 +2144,12 @@ async function openProfileFolder(pid){
     const response=await fetch(MEDIA_CLEANUP_API.replace(/\/$/,'')+'/open',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({path:folderPath})
+      // Ouvre aussi C:\\4MJST\\<MODEL> dans un nouvel onglet Explorer.
+    // MODEL vient de la colonne MODEL de Google Sheets.
+    body:JSON.stringify({
+      path:folderPath,
+      modelPath:(String(p?.model||'').trim() ? 'C:\\4MJST\\'+String(p.model).trim() : '')
+    })
     });
     const data=await response.json().catch(()=>({error:'Réponse du relais illisible.'}));
     if(!response.ok)throw new Error(data.error||('Erreur HTTP '+response.status));
