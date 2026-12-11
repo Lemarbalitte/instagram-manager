@@ -485,6 +485,11 @@ body.profile-open #detail .search{margin-bottom:8px!important}
   50%{box-shadow:0 0 0 1px rgba(255,205,55,.3),0 0 7px rgba(255,205,55,.48)}
 }
 
+
+.folderbtn.folder-empty{background:#351b24!important;color:#ff6478!important;border-color:#ff6478!important;box-shadow:0 0 0 1px #ff647822!important}
+.folderbtn.folder-unavailable{background:var(--soft)!important;color:var(--accent)!important;border-color:var(--line)!important;box-shadow:none!important}
+.folderbtn img{width:28px;height:28px;object-fit:contain;display:block;margin:auto}
+
 </style>
 </head>
 
@@ -1859,7 +1864,7 @@ ${String(p.follow||'').trim() ? `<div class="meta-followers-plan">${esc(p.follow
 <div class="usercard-actions">
 ${String(p.rotation||'').trim() ? `<button class="profile-rotation-btn" type="button" data-profile-rotation="${esc(p.id)}" title="Lancer la rotation ${esc(p.rotation)}" aria-label="Lancer la rotation ${esc(p.rotation)} pour ${esc(p.user||'')}" onclick="event.stopPropagation();rotateAssignedProfile('${esc(p.id)}')">${esc(String(p.rotation).trim().toUpperCase())}</button>` : ''}
 ${/^\d+$/.test(String(p.index??'').trim()) ? `<button class="profile-rotation-btn ldplayer-launch-btn" data-profile-id="${esc(p.id)}" data-ld-index="${esc(String(p.index??'').trim())}" type="button" title="Basculer LDPlayer index ${esc(p.index??'')}" aria-label="Basculer LDPlayer index ${esc(p.index??'')}" onclick="event.stopPropagation();toggleLdPlayer('${esc(p.id)}')"><img class="ldplayer-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAADHUlEQVR4nO2YT0gUURzHZ/+05upqiytum67Z5r43QZc8RId0bd0OBUJSdqqgkCDsFlhdDDuUUBEIlmtH8xJFKgQd8h+R+0ai8JAdIqprVMh6qugXv9lW3X1jOzO7zqwwP/iyO2/em/l+3vzeezNPEKywwgorNk1Agh4GiQwDo++BkWWQKBREjCwDo4sgkTjM01jhjUuEgERmC2Y4p8gMMBoukHnaAoz8MM48TUN8ByY259/zppinqxBzYqN+AEanzDNPV9JJn/l5GjPfPE2JiVHtABJ5oPeGyzNheHa3Doau+OFmd7X8i8dYrg+ADmkHwKlS443ejOyEYxEPbHXZAC+RrdISG3S0euDtwwatAIs6AEhS7Q1+viJw4bgX7HbetJKwXnenV26nDoAktQNoSJdIk1uV8WxFmtyq02pDAP4wCp1tHl3m0+po9cjXMQXg3mX/usbqarbAufZt0HO6Cs62V8rH69WNX/UbD4CP3l/l5MyUuGwwcKkGfs1l5jceYzmez26z3efMmUoFBxjpCygOzvHbtVzdx/07Vv6P3apVHOyj1wPGApyI8rl/5mglV6+3ywf9F6szyk4dqeTanoxVGAsQDro4Ey+H6znz2NtfJkIZ5bPxINeW1LuMBSh32zkTa/MYzWefv9blk88lp8PcuXK33VgApdlEjXnU7wTf3mEXigcgrQ9PQpx51KexVLmwRoFqZ/EB9J33ceZRgz38+nFgb2nxATy6sTp9prU0FYagn1/UehVANxRAj9B8bH8ZZ95mE2BhtKE4AXDAfh4PyWmj1POCIMhrioonblwKrffOoySvxwEfn4Y2J4DTYYPnA3WqnmTRAVSU2WHiDv/eZAjAi8GgbgAcsJjzatIG8gL4zydlyz63agBcYXGRwnkep8pcsw0oa8mQj/oN1DvtALiJa75xkMXofR0AYpvpxqV/SoQPaQZIQdBJ080zMq3LfAqgcRcw+tU8APINXu/ZrRtAhmBis7xLbIb5hHgwL/MrEHNio8E71ZN597wiCBOjuNGK05qWrUcVeZ5MXZMO6R6wVlhhhRWCGfEXFAsxKEzzu/0AAAAASUVORK5CYII=" alt="LDPlayer"></button>` : ''}
-<button class="folderbtn" type="button" title="Ouvrir le dossier Windows" aria-label="Ouvrir le dossier de ${esc(p.user||'')}" onclick="event.stopPropagation();openProfileFolder('${esc(p.id)}')">📁</button>
+<button class="folderbtn" type="button" title="Ouvrir le dossier Windows — état non vérifié" aria-label="Ouvrir le dossier de ${esc(p.user||'')}" data-profile-folder="${esc(p.id)}" onclick="event.stopPropagation();openProfileFolder('${esc(p.id)}')"><img src="video.png" alt="Dossier avec contenu"></button>
 </div>
 </div>
 
@@ -1867,9 +1872,48 @@ ${/^\d+$/.test(String(p.index??'').trim()) ? `<button class="profile-rotation-bt
 
 `).join('');
 if(typeof updateProfileRotationButtons==='function')updateProfileRotationButtons();
+refreshProfileFolderStatus();
 applyLdPlayerVisitedToday();
 refreshLdPlayerStatus();
 
+}
+
+
+async function refreshProfileFolderStatus(){
+  const buttons=[...document.querySelectorAll('.folderbtn[data-profile-folder]')];
+  if(!buttons.length)return;
+  const profilesToCheck=buttons.map(button=>{
+    const p=profiles.find(x=>String(x.id)===String(button.dataset.profileFolder));
+    return {id:String(p?.id||''),path:String(p?.folderPath||'').trim()};
+  }).filter(item=>item.id&&item.path);
+  if(!profilesToCheck.length)return;
+  try{
+    const base=String(MEDIA_CLEANUP_API||'').replace(/\/$/,'');
+    const response=await fetch(base+'/profile/folder-status',{
+      method:'POST',cache:'no-store',credentials:'omit',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({profiles:profilesToCheck})
+    });
+    if(!response.ok)return;
+    const data=await response.json();
+    if(!data?.ok||!data.status)return;
+    buttons.forEach(button=>{
+      const result=data.status[String(button.dataset.profileFolder)];
+      button.classList.remove('folder-empty','folder-unavailable');
+      button.innerHTML='<img src="video.png" alt="Dossier avec contenu">';
+      button.title='Ouvrir le dossier Windows — état non vérifié';
+      if(!result||result.available!==true)return;
+      if(result.empty===true){
+        button.classList.add('folder-empty');
+        button.innerHTML='<img src="empty.png" alt="Dossier vide">';
+        button.title='Dossier accessible mais complètement vide — cliquer pour ouvrir';
+      }else if(result.empty===false){
+        button.title='Dossier accessible et contient au moins un élément — cliquer pour ouvrir';
+      }
+    });
+  }catch(_){
+    // Service indisponible : garder l’icône neutre, sans fausse alerte.
+  }
 }
 
 
