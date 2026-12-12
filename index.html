@@ -629,7 +629,7 @@ Prépare tes contenus le matin.
 
 <div class="panelhead">
 
-<button class="back" onclick="goHome()">Retour</button>
+<button class="back" onclick="navigateBack()">Retour</button>
 
 <div class="paneltitle" id="detailTitle"></div>
 
@@ -1188,8 +1188,8 @@ const DEFAULT_CTAS=[
 
 
 // ===== GOOGLE SHEETS : synchronisation des profils et des bibliothèques =====
-const GOOGLE_SHEETS_URL='https://script.google.com/macros/s/AKfycbxop58b4LqMju27_vkt_cRRb_0wJ3cB6Cq-agdtPi5r3SxXSoR90aiqWwEgIHamFtQ/exec';
-const GOOGLE_SHEETS_API_VERSION='SYNC_FOLLOW_PLAN_2026_12_10_DELETE_FOLDER_V5';
+const GOOGLE_SHEETS_URL='https://script.google.com/macros/s/AKfycbxKn3MvAfgrIjwjfc_2aEkIKGl_-KD-glzHQjAjDS_4vLdGeEt8ecwdLs5VAH-3Hnc/exec';
+const GOOGLE_SHEETS_API_VERSION='SYNC_FOLLOW_PLAN_2026_12_12_POST_OCCURRENCE_V6';
 const GOOGLE_KEY_STORE='instagram_google_sheets_key_v3';
 const DEVICE_STORE='instagram_device_space_v1';
 const DEFAULT_DEVICE_SPACES=['LDPlayer','iPhone X 64 Go','iPhone X 256 Go','Android'];
@@ -1309,6 +1309,7 @@ async function cloudPost(action,compteOrId){
   if(action==='save') payload={action:'save',key,compte:compteOrId};
   else if(action==='markLdPlayerOpened') payload={action:'markLdPlayerOpened',key,id:String(compteOrId||'')};
   else if(action==='delete') payload={action:'delete',key,id:compteOrId};
+  else if(action==='removeFollowOccurrence') payload={action:'removeFollowOccurrence',key,id:compteOrId.id,expectedFollow:compteOrId.expectedFollow,index:compteOrId.index,token:compteOrId.token};
   else if(action==='saveLibraries') payload={action:'saveLibraries',key,bibliotheques:compteOrId};
   else if(action==='saveSpaces') payload={action:'saveSpaces',key,espaces:compteOrId};
   else if(action==='renameSpace') payload={action:'renameSpace',key,ancien:compteOrId.ancien,nouveau:compteOrId.nouveau};
@@ -1321,6 +1322,11 @@ async function cloudPost(action,compteOrId){
   }
   if(!response.ok)throw new Error('Apps Script HTTP '+response.status+' : '+(data.error||raw.slice(0,500)));
   if(!data.success)throw new Error(data.error||'Écriture Google Sheets impossible.');
+  if(action==='removeFollowOccurrence'){
+    if(data.version!==GOOGLE_SHEETS_API_VERSION || data.action!=='removeFollowOccurrence' || data.confirmation!==true || String(data.ID||'')!==String(compteOrId.id||'') || data.verification===false){
+      throw new Error('Google Sheets n’a pas confirmé la suppression de cette occurrence : '+JSON.stringify(data));
+    }
+  }
   if(action==='markLdPlayerOpened'){
     if(data.version!==GOOGLE_SHEETS_API_VERSION || data.action!=='markLdPlayerOpened' || String(data.ID||'')!==String(compteOrId||'') || !/^\d{4}-\d{2}-\d{2}$/.test(String(data.date||''))){
       throw new Error('Google Sheets n’a pas confirmé la mémorisation de cette ouverture. Réponse : '+JSON.stringify(data));
@@ -1822,6 +1828,16 @@ stepOrderedValue('description', isRight ? 1 : -1);
 }
 
 
+// Définition disponible avant le premier renderList() : le badge DONE est utilisé dès le chargement.
+function isPostingDoneProfile(profile){
+  if(!profile)return false;
+  if(String(profile.follow??'').trim().toLowerCase()==='done')return true;
+  try{
+    const ids=JSON.parse(localStorage.getItem('instagram_posting_done_profiles_v1')||'[]');
+    return Array.isArray(ids)&&ids.map(String).includes(String(profile.id));
+  }catch(e){return false;}
+}
+
 function renderList(){
 
 const q=(document.getElementById('search').value||'').toLowerCase();
@@ -1860,7 +1876,7 @@ ${String(p.model||'').trim() ? `<div class="meta-profile-row"><div class="meta-m
 
 </div>
 <div class="usercard-side">
-${String(p.follow||'').trim() ? `<div class="meta-followers-plan">${esc(p.follow)}</div>` : '<div class="meta-followers-plan"></div>'}
+${isPostingDoneProfile(p) ? `<div class="meta-followers-plan"><span class="posting-done-badge" title="Publications terminées">Done</span></div>` : (String(p.follow||'').trim() ? `<div class="meta-followers-plan">${esc(p.follow)}</div>` : '<div class="meta-followers-plan"></div>')}
 <div class="usercard-actions">
 ${String(p.rotation||'').trim() ? `<button class="profile-rotation-btn" type="button" data-profile-rotation="${esc(p.id)}" title="Lancer la rotation ${esc(p.rotation)}" aria-label="Lancer la rotation ${esc(p.rotation)} pour ${esc(p.user||'')}" onclick="event.stopPropagation();rotateAssignedProfile('${esc(p.id)}')">${esc(String(p.rotation).trim().toUpperCase())}</button>` : ''}
 ${/^\d+$/.test(String(p.index??'').trim()) ? `<button class="profile-rotation-btn ldplayer-launch-btn" data-profile-id="${esc(p.id)}" data-ld-index="${esc(String(p.index??'').trim())}" type="button" title="Basculer LDPlayer index ${esc(p.index??'')}" aria-label="Basculer LDPlayer index ${esc(p.index??'')}" onclick="event.stopPropagation();toggleLdPlayer('${esc(p.id)}')"><img class="ldplayer-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAADHUlEQVR4nO2YT0gUURzHZ/+05upqiytum67Z5r43QZc8RId0bd0OBUJSdqqgkCDsFlhdDDuUUBEIlmtH8xJFKgQd8h+R+0ai8JAdIqprVMh6qugXv9lW3X1jOzO7zqwwP/iyO2/em/l+3vzeezNPEKywwgorNk1Agh4GiQwDo++BkWWQKBREjCwDo4sgkTjM01jhjUuEgERmC2Y4p8gMMBoukHnaAoz8MM48TUN8ByY259/zppinqxBzYqN+AEanzDNPV9JJn/l5GjPfPE2JiVHtABJ5oPeGyzNheHa3Doau+OFmd7X8i8dYrg+ADmkHwKlS443ejOyEYxEPbHXZAC+RrdISG3S0euDtwwatAIs6AEhS7Q1+viJw4bgX7HbetJKwXnenV26nDoAktQNoSJdIk1uV8WxFmtyq02pDAP4wCp1tHl3m0+po9cjXMQXg3mX/usbqarbAufZt0HO6Cs62V8rH69WNX/UbD4CP3l/l5MyUuGwwcKkGfs1l5jceYzmez26z3efMmUoFBxjpCygOzvHbtVzdx/07Vv6P3apVHOyj1wPGApyI8rl/5mglV6+3ywf9F6szyk4dqeTanoxVGAsQDro4Ey+H6znz2NtfJkIZ5bPxINeW1LuMBSh32zkTa/MYzWefv9blk88lp8PcuXK33VgApdlEjXnU7wTf3mEXigcgrQ9PQpx51KexVLmwRoFqZ/EB9J33ceZRgz38+nFgb2nxATy6sTp9prU0FYagn1/UehVANxRAj9B8bH8ZZ95mE2BhtKE4AXDAfh4PyWmj1POCIMhrioonblwKrffOoySvxwEfn4Y2J4DTYYPnA3WqnmTRAVSU2WHiDv/eZAjAi8GgbgAcsJjzatIG8gL4zydlyz63agBcYXGRwnkep8pcsw0oa8mQj/oN1DvtALiJa75xkMXofR0AYpvpxqV/SoQPaQZIQdBJ080zMq3LfAqgcRcw+tU8APINXu/ZrRtAhmBis7xLbIb5hHgwL/MrEHNio8E71ZN597wiCBOjuNGK05qWrUcVeZ5MXZMO6R6wVlhhhRWCGfEXFAsxKEzzu/0AAAAASUVORK5CYII=" alt="LDPlayer"></button>` : ''}
@@ -2374,7 +2390,7 @@ return `
   <div class="value cta-value caption-value more-field-value"
        title="Centre : copier · Côté droit : modifier"
        onclick="moreFieldClick(event,'${k}','${label}')"
-       oncontextmenu="event.preventDefault(); editMoreField('${k}','${label}')">${esc(p?.[k]||'')}</div>
+       oncontextmenu="event.preventDefault(); editMoreField('${k}','${label}')">${k==='follow' && isPostingDoneProfile(p) ? `<span class="posting-done-badge" title="Publications terminées">DONE</span>` : esc(p?.[k]||'')}</div>
 </div>`;
 }
 
@@ -3482,6 +3498,32 @@ if(getCloudKey(false)){
 </script>
 
 
+
+<style>
+#postingActionOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+#postingActionOverlay.open{display:flex}
+#postingActionDialog{width:min(100%,390px);max-height:min(82vh,650px);overflow:auto;background:var(--card,#151a24);border:1px solid var(--line,#2a3140);border-radius:20px;padding:20px;box-shadow:0 20px 70px #0009;color:var(--ink,#eef1f8)}
+#postingActionDialog h2{font-size:19px;margin:0 32px 7px 0}#postingActionDialog .posting-sub{font-size:12px;color:var(--muted,#9aa4b5);margin:0 0 16px;overflow-wrap:anywhere}
+#postingActionClose{float:right;width:30px;height:30px;padding:0;border-radius:9px;background:#252c3a;color:#fff;font-size:18px}
+.posting-occurrences{display:grid;gap:8px;margin:12px 0 18px}
+.posting-occurrence{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line,#2a3140);border-radius:12px;background:#111722;cursor:pointer}
+.posting-occurrence input{width:19px;height:19px;accent-color:var(--accent,#a18aff);flex:0 0 auto}
+.posting-occurrence strong{font-size:15px;letter-spacing:.3px}.posting-occurrence small{margin-left:auto;color:var(--muted,#9aa4b5);font-size:10px}
+.posting-done-badge{display:inline-flex;align-items:center;justify-content:center;min-width:54px;min-height:25px;padding:3px 9px;box-sizing:border-box;border:1px solid #35d98a;border-radius:7px;background:linear-gradient(135deg,#123b29,#185438);color:#a0ffca;font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:.8px;line-height:1.35;text-shadow:0 0 7px rgba(91,255,155,.75);box-shadow:0 0 6px rgba(46,220,117,.45),0 0 13px rgba(46,220,117,.28);vertical-align:middle;white-space:nowrap}
+.posting-actions{display:flex;gap:9px}.posting-actions button{flex:1;min-width:0}
+#postingConfirmText{font-size:14px;line-height:1.5;margin:14px 0 20px}
+#postingActionError{display:none;color:#ff9eaa;background:#3a2027;border:1px solid #63313b;border-radius:10px;padding:10px;font-size:12px;line-height:1.45;margin:12px 0}
+</style>
+<div id="postingActionOverlay" role="dialog" aria-modal="true" aria-labelledby="postingActionTitle">
+ <div id="postingActionDialog">
+  <button id="postingActionClose" type="button" aria-label="Fermer" onclick="cancelPostingAction()">×</button>
+  <h2 id="postingActionTitle">Qu'as-tu posté aujourd'hui ?</h2>
+  <p class="posting-sub" id="postingActionProfile"></p>
+  <div id="postingActionBody"></div>
+  <div id="postingActionError" role="alert"></div>
+ </div>
+</div>
+
 <!-- BOUTON RETOUR FLOTTANT -->
 <style>
 #profileFloatingActions{
@@ -3531,13 +3573,99 @@ body.profile-open #profileFloatingActions button[data-profile-only]{display:bloc
 </div>
 
 <script>
+let postingActionState=null;
+const POSTING_DONE_STORE='instagram_posting_done_profiles_v1';
+function postingDoneIds(){try{const value=JSON.parse(localStorage.getItem(POSTING_DONE_STORE)||'[]');return Array.isArray(value)?value.map(String):[];}catch(e){return [];}}
+function isPostingDone(profileId){return postingDoneIds().includes(String(profileId));}
+function isPostingDoneProfile(profile){return !!profile && (isPostingDone(profile.id) || String(profile.follow??'').trim().toLowerCase()==='done');}
+function setPostingDone(profileId,done){const ids=new Set(postingDoneIds());if(done)ids.add(String(profileId));else ids.delete(String(profileId));localStorage.setItem(POSTING_DONE_STORE,JSON.stringify([...ids]));}
+function postingTokens(value){
+  const raw=String(value??'');
+  if(raw.trim().toLowerCase()==='done')return [];
+  const compact=raw.trim().toLowerCase().replace(/[\s,;|]+/g,'').replace(/-+/g,'');
+  if(!compact)return [];
+  const tokens=compact.match(/[0-9]+[rt]/g);
+  return tokens && tokens.join('')===compact ? tokens : null;
+}
+function postingOverlay(show){document.getElementById('postingActionOverlay')?.classList.toggle('open',!!show);}
+function postingSetError(message){const el=document.getElementById('postingActionError');if(!el)return;el.textContent=message||'';el.style.display=message?'block':'none';}
+function cancelPostingAction(){postingActionState=null;postingOverlay(false);goHome();}
+function renderPostingChoice(){
+  const p=profiles.find(x=>String(x.id)===String(currentId));
+  if(!p){cancelPostingAction();return;}
+  const tokens=postingTokens(p.follow);
+  const body=document.getElementById('postingActionBody');
+  document.getElementById('postingActionTitle').textContent="Qu'as-tu posté aujourd'hui ?";
+  document.getElementById('postingActionProfile').textContent='@'+(p.user||'profil');
+  postingSetError('');
+  if(tokens===null){body.innerHTML='<p class="posting-sub">Le champ FOLLOW contient un format non reconnu. Aucune donnée n’a été modifiée.</p><div class="posting-actions"><button class="secondary" type="button" onclick="cancelPostingAction()">Retour accueil</button></div>';return;}
+  if(!tokens.length){
+    body.innerHTML='<div style="display:flex;justify-content:center;margin:8px auto 12px"><span class="posting-done-badge">DONE</span></div><p style="text-align:center;font-weight:800;margin:0 0 16px">Tout est terminé !</p><div class="posting-actions"><button class="primary" type="button" onclick="cancelPostingAction()">Retour à l’accueil</button></div>';
+    return;
+  }
+  body.innerHTML='<p class="posting-sub">Sélectionne une seule occurrence à retirer de Google Sheets.</p><div class="posting-occurrences" id="postingOccurrenceList"></div><div class="posting-actions"><button class="secondary" type="button" onclick="cancelPostingAction()">Annuler</button><button class="primary" id="postingContinueButton" type="button" disabled onclick="confirmPostingChoice()">Continuer</button></div>';
+  const list=document.getElementById('postingOccurrenceList');
+  tokens.forEach((token,index)=>{
+    const label=document.createElement('label');label.className='posting-occurrence';
+    const input=document.createElement('input');input.type='checkbox';input.name='postingOccurrence';input.value=String(index);
+    input.addEventListener('change',()=>{
+      document.querySelectorAll('input[name="postingOccurrence"]').forEach(other=>{if(other!==input)other.checked=false;});
+      postingActionState.selected=input.checked?index:null;
+      document.getElementById('postingContinueButton').disabled=postingActionState.selected===null;
+    });
+    const strong=document.createElement('strong');strong.textContent=token;
+    const small=document.createElement('small');small.textContent='Occurrence '+(index+1);
+    label.append(input,strong,small);list.appendChild(label);
+  });
+}
+function openPostingAction(){
+  const p=profiles.find(x=>String(x.id)===String(currentId));
+  if(!p){goHome();return;}
+  postingActionState={profileId:String(p.id),selected:null};
+  document.getElementById('postingActionProfile').textContent='@'+(p.user||'profil');
+  postingOverlay(true);renderPostingChoice();
+}
+function confirmPostingChoice(){
+  if(!postingActionState||postingActionState.selected===null)return;
+  const p=profiles.find(x=>String(x.id)===postingActionState.profileId);if(!p){cancelPostingAction();return;}
+  const tokens=postingTokens(p.follow);const index=postingActionState.selected;
+  if(!tokens||!tokens[index]){postingSetError('La liste FOLLOW a changé. Ferme cette fenêtre et resynchronise.');return;}
+  const token=tokens[index];
+  const body=document.getElementById('postingActionBody');
+  document.getElementById('postingActionTitle').textContent='Confirmer la suppression ?';
+  body.innerHTML='<p id="postingConfirmText">Supprimer uniquement <strong>'+token+'</strong> (occurrence '+(index+1)+') du profil <strong>@'+String(p.user||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</strong> dans Google Sheets ?</p><div class="posting-actions"><button class="secondary" type="button" onclick="renderPostingChoice()">Retour</button><button class="primary" id="postingDeleteButton" type="button" onclick="executePostingDeletion()">Confirmer</button></div>';
+  postingActionState.pending={index,token,expectedFollow:String(p.follow??'')};
+}
+async function executePostingDeletion(){
+  if(!postingActionState?.pending)return;
+  const p=profiles.find(x=>String(x.id)===postingActionState.profileId);if(!p){cancelPostingAction();return;}
+  const pending=postingActionState.pending;const btn=document.getElementById('postingDeleteButton');if(btn){btn.disabled=true;btn.textContent='Suppression...';}
+  postingSetError('');
+  try{
+    const result=await cloudPost('removeFollowOccurrence',{id:String(p.id),expectedFollow:pending.expectedFollow,index:pending.index,token:pending.token});
+    if(!result||result.success!==true||result.confirmation!==true||result.version!==GOOGLE_SHEETS_API_VERSION||String(result.ID)!==String(p.id))throw new Error('Google Sheets n’a pas confirmé la suppression.');
+    const fresh=await cloudGet();
+    const row=(fresh.comptes||[]).find(r=>String(r.ID||'').trim()===String(p.id));
+    if(!row)throw new Error('Profil introuvable après écriture : vérification impossible.');
+    const verified=String(row.FOLLOW??'');
+    if(normalizeFollowPlan(verified)!==normalizeFollowPlan(result.FOLLOW??''))throw new Error('La relecture Google Sheets ne correspond pas à la réponse de suppression.');
+    p.follow=normalizeFollowPlan(verified);
+    const remainingTokens=postingTokens(p.follow);
+    if(remainingTokens && remainingTokens.length===0) setPostingDone(p.id,true);
+    else setPostingDone(p.id,false);
+    localStorage.setItem(PROFILE_STORE,JSON.stringify(profiles));
+    renderList();renderFields();
+    postingActionState.selected=null;postingActionState.pending=null;
+    renderPostingChoice();
+  }catch(error){
+    postingSetError('Suppression non confirmée : '+error.message+' Aucune autre occurrence ne sera supprimée.');
+    if(btn){btn.disabled=false;btn.textContent='Confirmer';}
+  }
+}
 function navigateBack(){
   const detail=document.getElementById('detail');
-  if(detail && detail.classList.contains('show')){
-    goHome();
-  }else{
-    window.scrollTo({top:0,behavior:'smooth'});
-  }
+  if(detail && detail.classList.contains('show')) openPostingAction();
+  else window.scrollTo({top:0,behavior:'smooth'});
 }
 
 // Désactive le zoom de la page sur les différentes pages de l'outil.
